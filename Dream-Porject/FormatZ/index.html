@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="FormatZ - All your digital tools in one place. Convert, edit, create and manage.">
+
+    <title>FormatZ - Everything You Need, In One Place</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+<script src="js/nav.js"></script>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+        <a href="#" class="brand">
+            <svg class="fz-logo" viewBox="0 0 52 40" role="img" aria-label="FZ">
+                <defs><linearGradient id="silver1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
+                <clipPath id="cut1"><path d="M8 4H30L27 11H14L12.500 17H22L20 24H10.500L7 36H0Z M32 4H52L50 11L32 29H45L43 36H20L22 29L40 11H30Z"/></clipPath></defs>
+                <path d="M8 4H30L27 11H14L12.500 17H22L20 24H10.500L7 36H0Z M32 4H52L50 11L32 29H45L43 36H20L22 29L40 11H30Z" fill="url(#silver1)"/>
+                <g clip-path="url(#cut1)"><path class="shine" d="M-14 0H-4L-16 40H-26Z"/></g>
+            </svg>
+            <span class="brand-name">FormatZ</span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#" class="nav-link active">
+                <i data-lucide="house"></i> Home
+            </a>
+
+            <a href="tools.html" class="nav-link">
+                <i data-lucide="grid-2x2"></i> All Tools
+            </a>
+
+            <a href="#categories" class="nav-link">
+                <i data-lucide="sliders-horizontal"></i> Categories
+            </a>
+
+            <a href="#about" class="nav-link">
+                <i data-lucide="info"></i> About
+            </a>
+
+            <a href="#footer" class="nav-link">
+                <i data-lucide="circle-help"></i> Help
+            </a>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="#" class="login-btn">
+                <i data-lucide="user-round"></i>
+                Login
+            </a>
+
+            <a href="#categories" class="get-started-btn">
+                <i data-lucide="rocket"></i>
+                Get Started
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </header>
+
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div class="hero-glow"></div>
+            <div class="convert-bg" aria-hidden="true">
+                <svg class="art art-left" viewBox="0 0 160 100"><g transform="translate(0 0)"><g class="scene" style="animation-delay:0.0s"><path d="M20 5H65L85 25V95H20ZM65 5V25H85M32 40H72M32 52H72M32 64H60"/><text x="52" y="86">PDF</text></g><g class="scene" style="animation-delay:3.5s"><path d="M8 15H92V75H8ZM8 68L35 42L55 62L70 48L92 70"/><circle cx="68" cy="31" r="7"/><text x="50" y="92">JPG</text></g><g class="scene" style="animation-delay:7.0s"><path d="M8 18H92V74H8ZM42 33L62 46L42 59Z"/><text x="50" y="92">MP4</text></g><g class="scene" style="animation-delay:10.5s"><path d="M28 22L8 45L28 68M72 22L92 45L72 68M58 16L42 74"/><text x="50" y="92">JSON</text></g><g class="scene" style="animation-delay:14.0s"><path d="M20 5H65L85 25V95H20ZM65 5V25H85M32 40H72M32 52H72M32 64H60"/><text x="52" y="86">FILE</text></g><g class="scene" style="animation-delay:17.5s"><path d="M22 6H78V82H22ZM32 16H68V30H32ZM33 43H37M48 43H52M63 43H67M33 56H37M48 56H52M63 56H67M33 69H37M48 69H67"/><text x="50" y="96">INPUT</text></g><g class="scene" style="animation-delay:21.0s"><path d="M20 5H65L85 25V95H20ZM65 5V25H85M32 40H72M32 52H72M32 64H60"/><text x="52" y="86">LINK</text></g></g><g transform="translate(108 0)"><circle class="bit" style="animation-delay:-0.0s" cx="0" cy="30" r="3"/><circle class="bit" style="animation-delay:-0.8s" cx="0" cy="46" r="3"/><circle class="bit" style="animation-delay:-1.6s" cx="0" cy="62" r="3"/></g></svg>
+                <svg class="art art-right" viewBox="0 0 160 100"><g transform="translate(60 0)"><g class="scene" style="animation-delay:0.0s"><path d="M20 5H65L85 25V95H20ZM65 5V25H85M32 40H72M32 52H72M32 64H60"/><text x="52" y="86">DOCX</text></g><g class="scene" style="animation-delay:3.5s"><path d="M8 15H92V75H8ZM8 68L35 42L55 62L70 48L92 70"/><circle cx="68" cy="31" r="7"/><text x="50" y="92">PNG</text></g><g class="scene" style="animation-delay:7.0s"><path class="eq" style="animation-delay:-0.0s" d="M14 38V62"/><path class="eq" style="animation-delay:-0.17s" d="M26 26V74"/><path class="eq" style="animation-delay:-0.34s" d="M38 16V84"/><path class="eq" style="animation-delay:-0.51s" d="M50 32V68"/><path class="eq" style="animation-delay:-0.68s" d="M62 20V80"/><path class="eq" style="animation-delay:-0.8500000000000001s" d="M74 28V72"/><path class="eq" style="animation-delay:-1.02s" d="M86 40V60"/><text x="50" y="94">MP3</text></g><g class="scene" style="animation-delay:10.5s"><path d="M20 5H65L85 25V95H20ZM65 5V25H85M32 40H72M32 52H72M32 64H60"/><text x="52" y="86">XML</text></g><g class="scene" style="animation-delay:14.0s"><path d="M22 42H78V80H22ZM34 42V28a16 16 0 0132 0V42M50 55V68"/><text x="50" y="96">SECURE</text></g><g class="scene" style="animation-delay:17.5s"><path d="M10 10V78H94M25 78V52M45 78V35M65 78V45M85 78V18"/><text x="50" y="94">CHART</text></g><g class="scene" style="animation-delay:21.0s"><path d="M15 10H40V35H15ZM60 10H85V35H60ZM15 55H40V80H15ZM25 20H30V25H25ZM70 20H75V25H70ZM25 65H30V70H25ZM55 50H65V60H55ZM75 65H85V80H75ZM55 75H62"/><text x="50" y="96">QR CODE</text></g></g><g transform="translate(-12 0)"><circle class="bit" style="animation-delay:-0.0s" cx="0" cy="30" r="3"/><circle class="bit" style="animation-delay:-0.8s" cx="0" cy="46" r="3"/><circle class="bit" style="animation-delay:-1.6s" cx="0" cy="62" r="3"/></g></svg>
+            </div>
+
+            <div class="hero-content">
+
+                <!-- No large logo in the middle -->
+
+                <span class="hero-label">
+                    YOUR DIGITAL WORLD, SIMPLIFIED
+                </span>
+
+                <h1>
+                    Everything you need.<br>
+                    <span>In one place.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Convert. Edit. Create. Manage.
+                    Explore powerful digital tools, all in one platform.
+                </p>
+
+                <!-- SEARCH -->
+                
+                <div class="search-wrapper">
+
+                    <div class="search-container">
+                    <i data-lucide="search"></i>
+
+                    <input
+                            type="search"
+                            id="toolSearch"
+                            placeholder="Search any tool, format or utility..."
+                            autocomplete="off"
+                            aria-label="Search FormatZ tools"
+                            aria-controls="searchSuggestions"
+                            aria-expanded="false"
+                        >
+                    <button id="searchButton">
+                        Search
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+
+    <!-- LIVE SEARCH SUGGESTIONS -->
+    <div
+        class="search-suggestions"
+        id="searchSuggestions"
+        role="listbox"
+    ></div>
+
+</div>
+
+
+                <!-- POPULAR SEARCHES -->
+                <div class="popular-searches">
+                    <span class="popular-label">
+                        <i data-lucide="flame"></i>
+                        Popular:
+                    </span>
+
+                    <button class="search-chip" data-search="PDF to Word">PDF to Word</button>
+                    <button class="search-chip" data-search="Image Resize">Image Resize</button>
+                    <button class="search-chip" data-search="Base64">Base64 Encode</button>
+                    <button class="search-chip" data-search="Word Counter">Word Counter</button>
+                    <button class="search-chip" data-search="QR Code">QR Code Generator</button>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- CATEGORY SECTION -->
+        <section class="categories-section" id="categories">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">EXPLORE FORMATZ</span>
+                    <h2>Tools for <span>Everything.</span></h2>
+                    <p>Discover the right tools for your everyday and professional needs.</p>
+                </div>
+
+                <span class="category-count">15 Categories</span>
+            </div>
+
+            <div class="category-grid" id="categoryGrid">
+
+                <a href="tools.html#documents" class="category-card" data-category="documents">
+                    <i data-lucide="file-text"></i>
+                    <div>
+                        <h3>Documents</h3>
+                        <p>PDF, Word, Excel, PowerPoint</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#images" class="category-card" data-category="images">
+                    <i data-lucide="image"></i>
+                    <div>
+                        <h3>Images & Design</h3>
+                        <p>Edit, resize, compress</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#audio" class="category-card" data-category="audio video">
+                    <i data-lucide="clapperboard"></i>
+                    <div>
+                        <h3>Audio & Video</h3>
+                        <p>Convert, edit, extract</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#developer" class="category-card" data-category="developer">
+                    <i data-lucide="code-2"></i>
+                    <div>
+                        <h3>Developer Tools</h3>
+                        <p>JSON, XML, Base64, API</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#ai" class="category-card" data-category="ai">
+                    <i data-lucide="brain-circuit"></i>
+                    <div>
+                        <h3>AI Tools</h3>
+                        <p>Write, summarize, generate</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#security" class="category-card" data-category="security privacy">
+                    <i data-lucide="shield-check"></i>
+                    <div>
+                        <h3>Security & Privacy</h3>
+                        <p>Hash, encrypt, protect</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#data" class="category-card" data-category="data analytics">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    <div>
+                        <h3>Data & Analytics</h3>
+                        <p>CSV, charts, data tools</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#calculators" class="category-card" data-category="calculators">
+                    <i data-lucide="calculator"></i>
+                    <div>
+                        <h3>Calculators</h3>
+                        <p>Scientific, financial, math</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#internet" class="category-card" data-category="internet web">
+                    <i data-lucide="globe"></i>
+                    <div>
+                        <h3>Internet & Web</h3>
+                        <p>URL, SEO, domain tools</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#color" class="category-card" data-category="color design">
+                    <i data-lucide="palette"></i>
+                    <div>
+                        <h3>Color & Design</h3>
+                        <p>Colors, palettes, gradients</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#business" class="category-card" data-category="business office">
+                    <i data-lucide="briefcase-business"></i>
+                    <div>
+                        <h3>Business & Office</h3>
+                        <p>Invoices, resumes, documents</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#education" class="category-card" data-category="education">
+                    <i data-lucide="graduation-cap"></i>
+                    <div>
+                        <h3>Education</h3>
+                        <p>Math, grammar, learning</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#everyday" class="category-card" data-category="everyday utilities">
+                    <i data-lucide="wrench"></i>
+                    <div>
+                        <h3>Everyday Utilities</h3>
+                        <p>Date, time, unit conversion</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html#maps" class="category-card" data-category="maps location">
+                    <i data-lucide="map-pin"></i>
+                    <div>
+                        <h3>Maps & Location</h3>
+                        <p>Coordinates, distance tools</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+                <a href="tools.html" class="category-card" data-category="more tools">
+                    <i data-lucide="ellipsis"></i>
+                    <div>
+                        <h3>More Tools</h3>
+                        <p>Explore additional utilities</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="card-arrow"></i>
+                </a>
+
+            </div>
+
+            <p class="no-results" id="noResults">
+                No matching categories found. Try another search.
+            </p>
+
+        </section>
+
+
+        <!-- BENEFITS -->
+        <section class="benefits">
+
+            <div class="benefit-item">
+                <i data-lucide="zap"></i>
+                <div>
+                    <h3>Fast & Reliable</h3>
+                    <p>Designed for speed</p>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <i data-lucide="shield-check"></i>
+                <div>
+                    <h3>Privacy First</h3>
+                    <p>Built with security in mind</p>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <i data-lucide="user-round"></i>
+                <div>
+                    <h3>No Login Required</h3>
+                    <p>Free tools without an account</p>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <i data-lucide="heart"></i>
+                <div>
+                    <h3>Built for Everyone</h3>
+                    <p>Simple. Powerful. Accessible.</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- FEATURED SECTION -->
+        <section class="featured-section" id="about">
+
+            <div class="workspace-card">
+                <span class="new-tag">INTRODUCING FORMATZ</span>
+
+                <h2>Your Complete<br><span>Digital Workspace.</span></h2>
+
+                <p>
+                    Convert files, edit documents, process data
+                    and much more — all in one powerful platform.
+                </p>
+
+                <a href="#categories" class="text-link">
+                    Explore all tools
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+
+
+            <div class="popular-tools-card">
+
+                <div class="popular-tools-heading">
+                    <h2>
+                        <i data-lucide="star"></i>
+                        Popular Tools
+                    </h2>
+
+                    <a href="tools.html">View All →</a>
+                </div>
+
+                <div class="popular-tools-grid">
+
+                    <a href="tool.html?id=pdf-to-word" class="popular-tool">
+                        <i data-lucide="file-text"></i>
+                        <h3>PDF to Word</h3>
+                        <p>Convert PDF to DOCX</p>
+                    </a>
+
+                    <a href="tool.html?id=image-resize" class="popular-tool">
+                        <i data-lucide="image"></i>
+                        <h3>Image Resize</h3>
+                        <p>Resize your images</p>
+                    </a>
+
+                    <a href="tool.html?id=json-formatter" class="popular-tool">
+                        <i data-lucide="code-2"></i>
+                        <h3>JSON Formatter</h3>
+                        <p>Format and validate JSON</p>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer" id="footer">
+        <a href="#" class="brand">
+            <svg class="fz-logo" viewBox="0 0 52 40" role="img" aria-label="FZ">
+                <defs><linearGradient id="silver2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
+                <clipPath id="cut2"><path d="M8 4H30L27 11H14L12.500 17H22L20 24H10.500L7 36H0Z M32 4H52L50 11L32 29H45L43 36H20L22 29L40 11H30Z"/></clipPath></defs>
+                <path d="M8 4H30L27 11H14L12.500 17H22L20 24H10.500L7 36H0Z M32 4H52L50 11L32 29H45L43 36H20L22 29L40 11H30Z" fill="url(#silver2)"/>
+                <g clip-path="url(#cut2)"><path class="shine" d="M-14 0H-4L-16 40H-26Z"/></g>
+            </svg>
+            <span class="brand-name">FormatZ</span>
+        </a>
+
+        <p>All Your Tools. One Place.</p>
+
+        <span class="copyright">
+            © 2026 FormatZ. All rights reserved.
+        </span>
+    </footer>
+
+
+    <script src="js/tool-data.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
