@@ -120,6 +120,9 @@ body.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .counts b{display:block;font-size:22px}
 .counts span{font-size:12px;color:#aaa}
 .app #workspace #text{font:16px/1.6 Arial,sans-serif;min-height:160px}
+.actions a.btn{font-size:13px}
+#workspace[data-state]:not([data-state=""]) .pane #input{border-color:var(--state)}
+.actions .btn.dim{opacity:.4}
 </style><script src="js/nav.js"></script></head><body><header><a class="brand" href="index.html"><svg class="fz-logo" viewBox="0 0 52 40" role="img" aria-label="FZ">
                 <defs><linearGradient id="silver1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
                 <clipPath id="cut1"><path d="M8 4H30L27 11H14L12.500 17H22L20 24H10.500L7 36H0Z M32 4H52L50 11L32 29H45L43 36H20L22 29L40 11H30Z"/></clipPath></defs>
@@ -134,7 +137,7 @@ body.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 <div id="workspace"></div></main>
 <script src="js/tool-data.js"></script>
 <script>
-const id=new URLSearchParams(location.search).get("id");
+const id=(new URLSearchParams(location.search).get("id")||"").replace(/^base64-(en|de)code$/,"base64");
 const tool=FZ_TOOLS.find(t=>t.id===id);
 const name=tool?tool.name:"Tool not found";
 document.title=name+" - FormatZ";

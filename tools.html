@@ -70,6 +70,12 @@ aside .side-top .back:hover{transform:translateX(-4px);border-color:#ccc;color:#
 .tool{display:block;animation:pop .45s ease backwards}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
 @media(max-width:1100px){.side-top{flex-direction:column}}
+.grid .tool.ready{border-color:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.45)}
+.grid .tool.ready em{color:#22c55e;font-weight:bold}
+.grid .tool.soon{border-color:#5c2222;box-shadow:0 0 14px rgba(239,68,68,.3)}
+.grid .tool.soon em{color:#ef4444}
+.grid .tool.ready:hover{box-shadow:0 0 24px rgba(34,197,94,.75)}
+.grid .tool.soon:hover{box-shadow:0 0 22px rgba(239,68,68,.55)}
 </style><script src="js/nav.js"></script></head><body>
 <header><a class="brand" href="index.html"><svg class="fz-logo" viewBox="0 0 52 40" role="img" aria-label="FZ">
                 <defs><linearGradient id="silver1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
@@ -102,7 +108,7 @@ function show(){
     const q=$("q").value.trim().toLowerCase();
     const list=tools.filter(t=>q?(t.n+" "+t.description).toLowerCase().includes(q):cat[0]==="all"||t.k===cat[0]);
     $("title").textContent=q?"Search results":cat[0]==="all"?"All tools":cat[1];
-    $("grid").innerHTML=list.map((t,i)=>`<a class="box tool" style="animation-delay:${Math.min(i,16)*40}ms" href="tool.html?id=${t.id}"><em>${t.status==="available"?"Ready":"Coming soon"}</em><i data-lucide="${t.icon}"></i><h3>${t.n}</h3></a>`).join("")||"<p>No tools found.</p>";
+    $("grid").innerHTML=list.map((t,i)=>`<a class="box tool ${t.status==="available"?"ready":"soon"}" style="animation-delay:${Math.min(i,16)*40}ms" href="tool.html?id=${t.id}"><em>${t.status==="available"?"Ready":"Coming soon"}</em><i data-lucide="${t.icon}"></i><h3>${t.n}</h3></a>`).join("")||"<p>No tools found.</p>";
     document.querySelectorAll("aside a").forEach(a=>a.classList.toggle("active",a.dataset.k===cat[0]));
     if(window.lucide) lucide.createIcons();
 }
