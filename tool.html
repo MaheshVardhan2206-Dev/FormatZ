@@ -69,6 +69,57 @@ aside .side-top .back:hover{transform:translateX(-4px);border-color:#ccc}
 .tool{display:block;animation:pop .45s ease backwards}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
 @media(max-width:1100px){.side-top{flex-direction:column}}
+#workspace label{display:block;margin:22px 0 8px;font-weight:bold}
+#workspace textarea{width:100%;height:240px;resize:vertical;padding:16px;border-radius:14px;border:1px solid #333;background:#111;color:#fff;font:14px Consolas,monospace;cursor:text}
+#workspace textarea:focus{outline:none;border-color:#ccc}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.actions .btn{margin:0;background:#151515;color:#eee;font-family:inherit}
+#message{min-height:44px;margin:8px 0;padding:12px 16px;border-radius:10px;font-weight:bold;border:1px solid transparent}
+#message:empty{visibility:hidden}
+[data-state="success"]{--state:#22c55e}
+[data-state="error"]{--state:#ef4444}
+[data-state="warning"]{--state:#facc15}
+#workspace[data-state]:not([data-state=""]) #message{color:var(--state);border-color:var(--state);background:color-mix(in srgb,var(--state) 14%,transparent)}
+#workspace[data-state]:not([data-state=""]) #input{border-color:var(--state);box-shadow:0 0 12px color-mix(in srgb,var(--state) 40%,transparent)}
+#workspace #drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 16px;border:2px dashed #555;border-radius:18px;background:#0e0e0e;text-align:center}
+#drop svg{width:56px;height:56px;fill:none;stroke:#eee;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#drop strong{font-size:22px}
+#drop span{color:#aaa;font-weight:normal}
+#workspace #drop.over,#workspace #drop:hover,#workspace #drop:focus-within{border-color:#fff;background:#181818}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#workspace [hidden]{display:none}
+.view{height:320px;overflow:auto;border:1px solid #333;border-radius:14px;background:#111}
+.view div{position:relative;min-width:100%}
+.view pre{position:absolute;left:16px;font:14px/20px Consolas,monospace;color:#fff}
+.actions .download{padding:18px 30px;font-size:16px;background:#e8e8e8;color:#111}
+#workspace[data-state]:not([data-state=""]) #bigview{border-color:var(--state)}
+/* ===== ONE-SCREEN TOOL LAYOUT ===== */
+body.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.app header{padding:4px 20px}
+.app main{flex:1;min-height:0;width:100%;max-width:1500px!important;margin:0 auto!important;padding:10px 20px 14px!important;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);gap:10px 16px;align-items:center}
+.app main>.btn{margin:0;padding:8px 14px}
+.app main>section{padding:0!important;border:0;background:none;text-align:left!important}
+.app #name{font-size:22px;margin:0!important}
+.app #about,.app #status{display:none}
+.app #workspace{grid-column:1/-1;align-self:stretch;min-height:0;display:flex;flex-direction:column;gap:8px}
+.app #workspace #drop{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:12px;margin:0;padding:10px}
+.app #drop svg{width:32px;height:32px}
+.app #drop strong{font-size:18px}
+.app .actions{margin:0;align-items:center}
+.app .actions .btn{padding:10px 18px}
+.app .actions .download{margin-left:auto;background:#e8e8e8;color:#111}
+.app #message{margin:0;min-height:0;padding:7px 14px}
+.app #message:empty{display:none}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:14px}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+.app #workspace .pane label{margin:0 0 6px}
+.app #workspace textarea,.app .view{flex:1;min-height:0;height:auto;resize:none}
+@media(max-width:800px),(max-height:480px){body.app{height:auto;overflow:auto}.panes{grid-template-columns:1fr;grid-template-rows:none}.pane{height:300px}}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.counts div{padding:10px;text-align:center;border:1px solid #333;border-radius:12px;background:#121212}
+.counts b{display:block;font-size:22px}
+.counts span{font-size:12px;color:#aaa}
+.app #workspace #text{font:16px/1.6 Arial,sans-serif;min-height:160px}
 </style><script src="js/nav.js"></script></head><body><header><a class="brand" href="index.html"><svg class="fz-logo" viewBox="0 0 52 40" role="img" aria-label="FZ">
                 <defs><linearGradient id="silver1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
                 <clipPath id="cut1"><path d="M8 4H30L27 11H14L12.500 17H22L20 24H10.500L7 36H0Z M32 4H52L50 11L32 29H45L43 36H20L22 29L40 11H30Z"/></clipPath></defs>
@@ -76,10 +127,11 @@ aside .side-top .back:hover{transform:translateX(-4px);border-color:#ccc}
                 <g clip-path="url(#cut1)"><path class="shine" d="M-14 0H-4L-16 40H-26Z"/></g>
             </svg><span class="brand-name">FormatZ</span></a>
 </header>
-<main style="max-width:700px;margin:60px auto;padding:0 20px">
+<main style="max-width:900px;margin:60px auto;padding:0 20px">
 <a class="btn" href="tools.html">← All tools</a>
 <section class="box" style="padding:48px;text-align:center"><h1 id="name" style="margin:0 auto 12px">Tool</h1>
-<p id="about"></p><p id="status"></p></section></main>
+<p id="about"></p><p id="status"></p></section>
+<div id="workspace"></div></main>
 <script src="js/tool-data.js"></script>
 <script>
 const id=new URLSearchParams(location.search).get("id");
@@ -89,4 +141,9 @@ document.title=name+" - FormatZ";
 document.getElementById("name").textContent=name;
 document.getElementById("about").textContent=tool?tool.description:"Choose a tool from the All Tools page.";
 document.getElementById("status").textContent=tool&&tool.status==="coming-soon"?"This tool is coming soon.":"";
+if(tool&&tool.status==="available"){
+    const s=document.createElement("script");
+    s.src=tool.script;
+    document.body.appendChild(s);
+}
 </script></body></html>
