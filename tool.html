@@ -86,7 +86,7 @@ aside .side-top .back:hover{transform:translateX(-4px);border-color:#ccc}
 #drop strong{font-size:22px}
 #drop span{color:#aaa;font-weight:normal}
 #workspace #drop.over,#workspace #drop:hover,#workspace #drop:focus-within{border-color:#fff;background:#181818}
-#file{position:absolute;opacity:0;width:1px;height:1px}
+#drop #file{position:absolute;opacity:0;width:1px;height:1px}
 #workspace [hidden]{display:none}
 .view{height:320px;overflow:auto;border:1px solid #333;border-radius:14px;background:#111}
 .view div{position:relative;min-width:100%}
@@ -145,6 +145,35 @@ body.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 #workspace .pick{display:block;margin:8px 0;padding:8px;color:#ddd;background:#151515;border:1px solid #333;border-radius:10px}
 .view table{border-collapse:collapse;margin:10px}.view td{border:1px solid #444;padding:6px 10px}.view h2{margin:10px;font-size:18px}
 @media print{body,body.app{height:auto;overflow:visible;background:#fff}header,.app main>a,.app main>section,#workspace .actions,#message,.pane:first-child{display:none!important}.panes{display:block}.pane label{display:none}#sheet{overflow:visible;border:0;background:#fff}#sheet *{color:#000}}
+#page{flex:1;min-height:200px;border:1px solid #333;border-radius:14px;background:#fff}
+.picker{max-width:760px}
+.picker .top{display:flex;gap:14px;height:230px}
+#field{position:relative;flex:1;border-radius:6px;touch-action:none;cursor:crosshair;background:linear-gradient(transparent,#fff),linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+#dot{position:absolute;width:14px;height:14px;margin:-7px;border:2px solid #000;border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none}
+#shown{width:50px;border-radius:6px;border:1px solid #555}
+#light{writing-mode:vertical-lr;direction:rtl;appearance:none;width:14px;border-radius:8px}
+#light::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#222;border:3px solid #fff}
+.values{display:flex;flex-direction:column;gap:6px;width:150px}.values input{width:100%}
+#workspace .values input[type=number]{width:100px}
+.values #hex{padding:9px;border-radius:8px;border:1px solid #333;background:#151515;color:#fff}
+.values .btn{padding:8px;margin:0}
+.picker p{margin:10px 0 6px}.picker p .btn{margin:0;padding:2px 10px;background:#151515;color:#fff}
+.swatches{display:grid;grid-template-columns:repeat(12,28px);gap:8px}
+.swatches button{width:28px;height:28px;border-radius:50%;border:1px solid #777;background:none}
+@media(max-width:600px){.picker .top{flex-wrap:wrap;height:auto}#field{flex-basis:100%;height:200px}.swatches{grid-template-columns:repeat(8,28px)}}
+.out{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding:12px 16px;border:1px solid #333;border-radius:10px;background:#181818}
+.out b{font-size:20px}
+.siblings{position:fixed;top:56px;bottom:0;left:0;width:220px;overflow-y:auto;padding:12px;background:#0a0a0a;border-right:1px solid #262626}
+.siblings strong{display:block;margin:4px 8px 12px;color:#aaa;font-size:13px;text-transform:uppercase}
+.siblings a{display:block;margin-bottom:6px;padding:11px 12px;border:1px solid transparent;border-radius:10px;font-size:14px;font-weight:bold}
+.siblings a:hover,.siblings a.active{border-color:#ccc;background:#1d1d1d}
+.grouped header{height:56px}
+body.grouped main{margin:0 0 0 220px!important;max-width:none!important;width:auto!important}
+@media(max-width:800px){.siblings{position:static;width:auto;display:flex;gap:8px;overflow-x:auto;flex-shrink:0;white-space:nowrap}.siblings strong{display:none}.siblings a{margin:0}body.grouped main{margin-left:0!important}}
+@media print{.siblings{display:none}body.grouped main{margin:0!important}}
+#related{margin-left:auto;max-width:240px;padding:9px 14px;border-radius:10px;border:1px solid #444;background:#151515;color:#fff;font-weight:bold}
+#related:hover,#related:focus{border-color:#ccc}
+@media print{#related{display:none}}
 </style><script src="js/nav.js"></script></head><body><header><a class="brand" href="index.html"><svg class="fz-logo" viewBox="0 0 52 40" role="img" aria-label="FZ">
                 <defs><linearGradient id="silver1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
                 <clipPath id="cut1"><path d="M8 4H30L27 11H14L12.500 17H22L20 24H10.500L7 36H0Z M32 4H52L50 11L32 29H45L43 36H20L22 29L40 11H30Z"/></clipPath></defs>
@@ -166,6 +195,43 @@ document.title=name+" - FormatZ";
 document.getElementById("name").textContent=name;
 document.getElementById("about").textContent=tool?tool.description:"Choose a tool from the All Tools page.";
 document.getElementById("status").textContent=tool&&tool.status==="coming-soon"?"This tool is coming soon.":"";
+if(tool){
+    const group=FZ_CATEGORIES.find(c=>c.id===fzGroup(tool));
+    const bar=document.createElement("nav");
+    bar.className="siblings";
+    bar.setAttribute("aria-label",group.name);
+    bar.innerHTML="<strong></strong>";
+    bar.firstChild.textContent=group.name;
+    FZ_TOOLS.filter(t=>fzGroup(t)===group.id).forEach(t=>{
+        const a=document.createElement("a");
+        a.href="tool.html?id="+t.id;
+        a.textContent=t.name;
+        if(t.id===tool.id){a.className="active";a.setAttribute("aria-current","page")}
+        bar.appendChild(a);
+    });
+    document.body.insertBefore(bar,document.querySelector("main"));
+    document.body.classList.add("grouped");
+
+    // top bar: same group first, then nearby groups
+    const near={documents:["images","ai"],images:["documents","color"],color:["images"],audio:[],developer:["security","internet"],
+        security:["developer"],internet:["developer"],data:["developer","business"],calculators:["business","more"],
+        business:["calculators","documents"],ai:["documents","everyday"],everyday:["developer","more"],more:["everyday","calculators"]};
+    const pick=document.createElement("select");
+    pick.id="related";
+    pick.setAttribute("aria-label","Related tools");
+    pick.add(new Option("Related tools",""));
+    [group.id,...(near[group.id]||[])].forEach(g=>{
+        const list=FZ_TOOLS.filter(t=>fzGroup(t)===g&&t.id!==tool.id);
+        if(!list.length)return;
+        const set=document.createElement("optgroup");
+        set.label=FZ_CATEGORIES.find(c=>c.id===g).name;
+        list.forEach(t=>set.appendChild(new Option(t.name,t.id)));
+        pick.appendChild(set);
+    });
+    pick.onchange=()=>{if(pick.value)fzGo("tool.html?id="+pick.value)};
+    document.querySelector("header").appendChild(pick);
+    addEventListener("pageshow",()=>pick.value="");
+}
 if(tool&&tool.status==="available"){
     const s=document.createElement("script");
     s.src=tool.script;

@@ -1,0 +1,47 @@
+/* FormatZ graphite and silver theme, loaded on every page by js/nav.js */
+:root{--a:#6b7280;--b:#e5e7eb;--c:#9ca3af;--grad:linear-gradient(180deg,#fff,#cdd1d7)}
+html{background:#0c0d0f}
+html body{background:transparent}
+#fzbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(#ffffff08 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/44px 44px}
+#fzbg i{position:absolute;width:46vw;height:46vw;border-radius:50%;filter:blur(90px);opacity:.09;animation:drift 18s ease-in-out infinite alternate}
+#fzbg i:nth-child(1){background:var(--a);left:-12vw;top:-14vw}
+#fzbg i:nth-child(2){background:var(--b);right:-14vw;top:18vh;animation-delay:-6s}
+#fzbg i:nth-child(3){background:var(--c);left:28vw;bottom:-26vw;animation-delay:-11s}
+#fzbg b{position:absolute;bottom:-70px;padding:12px 10px;border:2px solid #ffffff1f;border-radius:6px 16px 6px 6px;color:#ffffff40;font:bold 13px Arial;animation:rise linear infinite}
+@keyframes drift{to{transform:translate(8vw,6vh) scale(1.2)}}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg)}}
+header,.navbar,.siblings,aside{background:#121316e6!important;border-color:#ffffff1a!important;backdrop-filter:blur(10px)}
+.box,.card,.pane textarea,.app .view,#drop,.category-card,.popular-tool,.workspace-card,.popular-tools-card,.counts div,.out{background-color:#17181bd9;border-color:#ffffff1f}
+.box,.card{background-image:linear-gradient(145deg,#1d1e22ee,#141518ee)}
+.card{box-shadow:0 20px 60px #0008;animation:pop .4s ease}
+.btn{transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.download,.app .actions .download,.btn.main{background:var(--grad)!important;color:#111!important;border:1px solid #fff;box-shadow:0 6px 18px #0007}
+.siblings a.active,.siblings a:hover,aside a.active{background:linear-gradient(90deg,#ffffff1f,#ffffff08)!important;border-color:var(--b)!important}
+.app #name,.hero h1 span,#title{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tool.ready,.grid .tool.ready{border-color:#ffffff33;box-shadow:0 8px 24px #0006}
+.grid .tool.ready:hover{transform:translateY(-5px);border-color:var(--b);box-shadow:0 0 28px #ffffff26}
+.grid .tool.ready em{color:var(--b)}
+.tool svg,.category-card svg{color:var(--b)}
+/* mega menu */
+#megaBtn{padding:9px 14px;border:1px solid #ffffff33;border-radius:10px;background:#1b1c20;color:#f3f4f6;font-weight:bold;margin-left:auto}
+#megaBtn~#related{margin-left:0}
+#mega{position:fixed;top:64px;left:12px;right:12px;max-height:75vh;overflow:auto;z-index:200;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;padding:22px;border:1px solid #ffffff33;border-radius:18px;background:#141518fa;box-shadow:0 30px 80px #000a}
+#mega[hidden]{display:none}
+#mega strong{display:block;margin-bottom:8px;color:var(--b);font-size:12px;text-transform:uppercase}
+#mega a{display:block;padding:6px 8px;border-radius:8px;color:#e5e7eb;font-size:14px;text-decoration:none}
+#mega a:hover{background:#ffffff1a;transform:translateX(4px)}
+/* sliders, chart, calculator keys */
+.card input[type=range]{width:100%;accent-color:var(--b)}
+#donut{width:150px;height:150px;margin:16px auto 0;border-radius:50%;-webkit-mask:radial-gradient(transparent 55%,#000 56%);mask:radial-gradient(transparent 55%,#000 56%)}
+.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:12px}
+.keys button{padding:11px 2px;border:1px solid #ffffff1f;border-radius:8px;background:#222328;color:#fff;font-weight:bold;transition:.15s}
+.keys button:hover{background:#33353c;transform:translateY(-2px)}
+.keys button.op{background:#3a3c43}.keys button.red{background:#9f2d55}.keys button.eq{background:var(--grad);color:#111}
+.screen{width:100%;padding:12px 16px;border-radius:10px;border:1px solid #ffffff1f;background:#0c0d0f;color:#fff;text-align:right;font:22px Consolas,monospace}
+@media(max-width:600px){.keys{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){#fzbg i,#fzbg b{animation:none}#fzbg b{display:none}}
+@media print{#fzbg,#mega,#megaBtn{display:none!important}}
+#megaBtn:hover{border-color:#fff;background:#26272c}
+.siblings a.active,aside a.active{background:#ffffff14!important}
+input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:0;border-radius:8px;background:var(--grad);color:#111;font-weight:bold}

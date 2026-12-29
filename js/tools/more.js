@@ -71,7 +71,7 @@
             $("go").onclick = async () => { try { const h = await crypto.subtle.digest($("type").value, new TextEncoder().encode($("in").value)); $("out").value = [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join(""); say("✓ Done", "success"); } catch { say("✕ Open the site with Live Server or HTTPS.", "error"); } };
         },
         "csv-viewer"() {
-            box.innerHTML = `<div class="actions"><input type="file" id="file" class="pick" accept=".csv,text/csv">${btn("go", "Show table")}</div>${msg}${panes("CSV text", "name,score", '<div class="view" id="table"></div>')}`;
+            box.innerHTML = `<div class="actions"><input type="file" id="file" class="pick" accept=".csv,text/csv">${btn("go", "Show table")}${btn("xlsx", "⬇ Download Excel")}</div>${msg}${panes("CSV text", "name,score", '<div class="view" id="table"></div>')}`;
             const show = () => {
                 const rows = csv($("in").value), table = document.createElement("table");
                 rows.slice(0, 500).forEach(r => { const tr = table.insertRow(); r.forEach(c => tr.insertCell().textContent = c); });
@@ -79,18 +79,24 @@
                 rows.length ? say(`✓ ${rows.length} rows${rows.length > 500 ? ", showing the first 500" : ""}`, "success") : say("⚠ Add some CSV first.", "warning");
             };
             $("go").onclick = show;
-            $("file").onchange = async () => { const f = $("file").files[0]; if (!f) return; if (tooBig([f])) return say("⚠ No more than 25 MB.", "warning"); $("in").value = await f.text(); show(); };
-        },
-        "color-picker"() {
-            box.innerHTML = card(`<input type="color" id="c" value="#8a8a8a" aria-label="Pick a color">` + field("hex", "HEX", "readonly") + field("rgb", "RGB", "readonly") + field("hsl", "HSL", "readonly"));
-            const show = () => {
-                const v = $("c").value, [r, g, b] = [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16));
-                const [x, y, z] = [r / 255, g / 255, b / 255], max = Math.max(x, y, z), d = max - Math.min(x, y, z), l = max - d / 2;
-                const h = !d ? 0 : max === x ? ((y - z) / d + 6) % 6 : max === y ? (z - x) / d + 2 : (x - y) / d + 4;
-                $("hex").value = v.toUpperCase(); $("rgb").value = `rgb(${r}, ${g}, ${b})`;
-                $("hsl").value = `hsl(${Math.round(h * 60)}, ${d ? Math.round(d / (1 - Math.abs(2 * l - 1)) * 100) : 0}%, ${Math.round(l * 100)}%)`;
+            $("xlsx").onclick = async () => {
+                const rows = csv($("in").value);
+                if (!rows.length) return say("⚠ Add some CSV first.", "warning");
+                if (!window.JSZip) await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "js/vendor/jszip.min.js"; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+                const zip = new JSZip(), ns = "http://schemas.openxmlformats.org", head = '<?xml version="1.0" encoding="UTF-8"?>';
+                const safe = t => t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+                const cell = v => /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v) ? `<c><v>${v}</v></c>` : `<c t="inlineStr"><is><t xml:space="preserve">${safe(v)}</t></is></c>`;
+                zip.file("[Content_Types].xml", `${head}<Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
+                zip.file("_rels/.rels", `${head}<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+                zip.file("xl/workbook.xml", `${head}<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${ns}/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>`);
+                zip.file("xl/_rels/workbook.xml.rels", `${head}<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`);
+                zip.file("xl/worksheets/sheet1.xml", `${head}<worksheet xmlns="${ns}/spreadsheetml/2006/main"><sheetData>${rows.map(r => `<row>${r.map(cell).join("")}</row>`).join("")}</sheetData></worksheet>`);
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
+                a.download = "data.xlsx"; a.click();
+                say("✓ Excel file downloaded", "success");
             };
-            $("c").oninput = show; show();
+            $("file").onchange = async () => { const f = $("file").files[0]; if (!f) return; if (tooBig([f])) return say("⚠ No more than 25 MB.", "warning"); $("in").value = await f.text(); show(); };
         },
         "grade-calculator"() {
             box.innerHTML = `<div class="actions">${btn("go", "Calculate grade")}</div>${msg}${panes("One subject per line: marks or marks/total", "85/100&#10;42/50&#10;78")}`;
@@ -143,28 +149,6 @@
                 } catch { say("✕ A file is damaged or password-protected.", "error"); }
             };
         },
-        "audio-converter"() {
-            box.innerHTML = card(`<label>Choose an audio file (up to 25 MB). It is saved as WAV.</label><input type="file" id="file" class="pick" accept="audio/*"><div class="actions">${btn("go", "Convert to WAV")}</div>`);
-            $("go").onclick = async () => {
-                const f = $("file").files[0];
-                if (!f) return say("⚠ Choose an audio file first.", "warning");
-                if (tooBig([f])) return say("⚠ No more than 25 MB.", "warning");
-                const audio = new AudioContext();
-                try {
-                    say("Converting...");
-                    const a = await audio.decodeAudioData(await f.arrayBuffer()), ch = a.numberOfChannels, size = a.length * ch * 2;
-                    const view = new DataView(new ArrayBuffer(44 + size));
-                    const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
-                    text(0, "RIFF"); view.setUint32(4, 36 + size, true); text(8, "WAVEfmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, ch, true);
-                    view.setUint32(24, a.sampleRate, true); view.setUint32(28, a.sampleRate * ch * 2, true); view.setUint16(32, ch * 2, true); view.setUint16(34, 16, true); text(36, "data"); view.setUint32(40, size, true);
-                    const data = Array.from({ length: ch }, (_, c) => a.getChannelData(c));
-                    for (let i = 0, at = 44; i < a.length; i++) for (let c = 0; c < ch; c++, at += 2) view.setInt16(at, Math.max(-1, Math.min(1, data[c][i])) * 32767, true);
-                    save(new Blob([view], { type: "audio/wav" }), f.name.replace(/\.\w+$/, "") + ".wav");
-                    say("✓ Converted", "success");
-                } catch { say("✕ This audio format could not be read.", "error"); }
-                audio.close();
-            };
-        }
     };
     tools[new URLSearchParams(location.search).get("id")]?.();
 })(document.getElementById("workspace"));

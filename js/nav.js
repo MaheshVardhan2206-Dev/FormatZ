@@ -47,7 +47,7 @@
 
     document.addEventListener("click", e => {
         const link = e.target.closest("a[href]");
-        if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || link.target) return;
+        if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || link.target || link.closest(".siblings")) return;
         const href = link.getAttribute("href");
         if (!/\.html([?#].*)?$/.test(href) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         e.preventDefault();
@@ -56,4 +56,41 @@
 
     // clear the overlay when returning with the browser Back button
     addEventListener("pageshow", e => { if (e.persisted) wipe.className = ""; });
+})();
+
+/* colour theme, animated background and the "All tools" menu */
+(function () {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "css/theme.css";
+    document.documentElement.appendChild(css);
+
+    addEventListener("DOMContentLoaded", () => {
+        const bg = document.createElement("div");
+        bg.id = "fzbg";
+        bg.setAttribute("aria-hidden", "true");
+        bg.innerHTML = "<i></i><i></i><i></i>" + ["PDF", "JPG", "DOC", "MP3", "{ }", "PNG", "CSV", "₹", "QR", "ZIP"]
+            .map((t, n) => `<b style="left:${3 + n * 10}%;animation-duration:${16 + (n * 7) % 13}s;animation-delay:-${n * 3}s">${t}</b>`).join("");
+        document.documentElement.appendChild(bg);
+
+        const header = document.querySelector("header");
+        if (!header || typeof FZ_TOOLS === "undefined") return;
+        const button = document.createElement("button"), menu = document.createElement("nav");
+        button.id = "megaBtn";
+        button.type = "button";
+        button.textContent = "☰ All tools";
+        button.setAttribute("aria-expanded", "false");
+        menu.id = "mega";
+        menu.hidden = true;
+        menu.innerHTML = FZ_CATEGORIES.map(c => {
+            const list = FZ_TOOLS.filter(t => fzGroup(t) === c.id);
+            return list.length ? `<div><strong>${c.name}</strong>${list.map(t => `<a href="tool.html?id=${t.id}">${t.name}</a>`).join("")}</div>` : "";
+        }).join("");
+        header.insertBefore(button, header.querySelector("#related, .nav-actions"));
+        document.body.appendChild(menu);
+        const toggle = open => { menu.hidden = !open; button.setAttribute("aria-expanded", open); };
+        button.onclick = () => toggle(menu.hidden);
+        addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+        addEventListener("click", e => { if (e.target !== button && !menu.contains(e.target)) toggle(false); });
+    });
 })();
