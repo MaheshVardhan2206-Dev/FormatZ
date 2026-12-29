@@ -60,6 +60,12 @@ const FZ_TOOLS = [
     { id: "ppf-calculator", name: "PPF Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "Public Provident Fund maturity" },
     { id: "cagr-calculator", name: "CAGR Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "Yearly growth rate" },
     { id: "gst-calculator", name: "GST Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "Add GST to an amount" },
+    { id: "split-pdf", name: "Split PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Extract pages or split every page" },
+    { id: "rotate-pdf", name: "Rotate PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Turn all pages of a PDF" },
+    { id: "watermark-pdf", name: "Watermark PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Add text across every page" },
+    { id: "page-numbers-pdf", name: "Add Page Numbers", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Number the pages of a PDF" },
+    { id: "pdf-to-jpg", name: "PDF to JPG", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Save PDF pages as images" },
+    { id: "jpg-to-pdf", name: "JPG to PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Combine images into one PDF" },
 ];
 
 // related tools are grouped together; every "...-calculator" belongs to Calculators

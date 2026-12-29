@@ -112,3 +112,24 @@ test("Scientific keypad and mega menu work", async ({ page }) => {
     await page.locator("#mega a", { hasText: "Merge PDF" }).click();
     await expect(page).toHaveURL(/id=merge-pdf/);
 });
+
+for (const [id, file] of [["split-pdf", "a-split.zip"], ["rotate-pdf", "a-rotate.pdf"], ["watermark-pdf", "a-watermark.pdf"],
+    ["page-numbers-pdf", "a-page-numbers.pdf"], ["pdf-to-jpg", "a-jpg.zip"], ["jpg-to-pdf", "images.pdf"]]) {
+    test(`${id} downloads a file`, async ({ page }) => {
+        await open(page, id);
+        let upload = { name: "dot.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") };
+        if (id !== "jpg-to-pdf") {
+            await page.addScriptTag({ url: "/js/vendor/pdf-lib.min.js" });
+            const bytes = await page.evaluate(async () => {
+                const doc = await PDFLib.PDFDocument.create();
+                doc.addPage().drawText("one");
+                doc.addPage().drawText("two");
+                return Array.from(await doc.save());
+            });
+            upload = { name: "a.pdf", mimeType: "application/pdf", buffer: Buffer.from(bytes) };
+        }
+        await page.setInputFiles("#file", upload);
+        const [download] = await Promise.all([page.waitForEvent("download"), page.click("#go")]);
+        expect(download.suggestedFilename()).toBe(file);
+    });
+}
