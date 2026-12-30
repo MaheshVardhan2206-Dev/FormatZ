@@ -6,6 +6,8 @@ const vm = require("vm");
 const tools = vm.runInNewContext(fs.readFileSync("js/tool-data.js", "utf8") + ";FZ_TOOLS");
 const open = (page, id) => page.goto("/tool.html?id=" + id);
 
+test.beforeEach(async ({ page }) => page.addInitScript(() => localStorage.setItem("fzConsent", "yes")));
+
 for (const tool of tools.filter(t => t.status === "available")) {
     test(`${tool.name} page loads`, async ({ page }) => {
         const errors = [];
@@ -133,3 +135,30 @@ for (const [id, file] of [["split-pdf", "a-split.zip"], ["rotate-pdf", "a-rotate
         expect(download.suggestedFilename()).toBe(file);
     });
 }
+
+test("Top bar, sign-in dialog, theme and shortcuts work", async ({ page }) => {
+    await page.goto("/tool.html?id=word-counter");
+    await page.click("#fzAccount");
+    await page.click('[data-fz="google"]');
+    await expect(page.locator("#fzMsg")).toContainText("not set up");
+    await page.click('#fzDialog .wide[data-fz="close"]');
+    await page.click("#fzTheme");
+    await expect(page.locator("html")).toHaveClass(/fz-light/);
+    await page.locator("body").press("?");
+    await expect(page.locator("#fzDialog")).toContainText("Keyboard shortcuts");
+});
+
+test("A signed-in user gets a profile menu and can log out", async ({ page }) => {
+    await page.addInitScript(() => {
+        let listener;
+        const user = { uid: "1", displayName: "Mahesh", email: "m@example.com", emailVerified: true, providerData: [] };
+        const auth = () => ({ onAuthStateChanged: f => { listener = f; f(user); }, signOut: async () => listener(null) });
+        window.FZ_FIREBASE = { apiKey: "test" };
+        window.firebase = { initializeApp() {}, auth };
+    });
+    await page.goto("/index.html");
+    await expect(page.locator("#fzAccount")).toContainText("Mahesh");
+    await page.click("#fzAccount");
+    await page.click('#fzMenu [data-fz="logout"]');
+    await expect(page.locator("#fzAccount")).toHaveText("Sign in");
+});

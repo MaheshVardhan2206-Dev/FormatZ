@@ -94,3 +94,19 @@
         addEventListener("click", e => { if (e.target !== button && !menu.contains(e.target)) toggle(false); });
     });
 })();
+
+/* top bar, account and settings on every page */
+addEventListener("DOMContentLoaded", () => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "css/account.css";
+    document.head.appendChild(css);
+    const settings = document.createElement("script");
+    settings.src = "js/firebase-config.js";
+    settings.onload = () => {
+        const app = document.createElement("script");
+        app.src = "js/account.js";
+        document.body.appendChild(app);
+    };
+    document.body.appendChild(settings);
+});
