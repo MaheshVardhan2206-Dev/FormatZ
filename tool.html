@@ -202,7 +202,7 @@ if(tool){
     bar.setAttribute("aria-label",group.name);
     bar.innerHTML="<strong></strong>";
     bar.firstChild.textContent=group.name;
-    FZ_TOOLS.filter(t=>fzGroup(t)===group.id).forEach(t=>{
+    FZ_TOOLS.filter(t=>!t.hidden&&fzGroup(t)===group.id).forEach(t=>{
         const a=document.createElement("a");
         a.href="tool.html?id="+t.id;
         a.textContent=t.name;
@@ -221,7 +221,7 @@ if(tool){
     pick.setAttribute("aria-label","Related tools");
     pick.add(new Option("Related tools",""));
     [group.id,...(near[group.id]||[])].forEach(g=>{
-        const list=FZ_TOOLS.filter(t=>fzGroup(t)===g&&t.id!==tool.id);
+        const list=FZ_TOOLS.filter(t=>!t.hidden&&fzGroup(t)===g&&t.id!==tool.id);
         if(!list.length)return;
         const set=document.createElement("optgroup");
         set.label=FZ_CATEGORIES.find(c=>c.id===g).name;

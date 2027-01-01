@@ -87,8 +87,8 @@ test("Calculators are grouped with a sidebar", async ({ page }) => {
 
 test("Related tools dropdown opens another tool", async ({ page }) => {
     await open(page, "merge-pdf");
-    await page.selectOption("#related", "jpg-to-png");
-    await expect(page).toHaveURL(/id=jpg-to-png/);
+    await page.selectOption("#related", "image-resize");
+    await expect(page).toHaveURL(/id=image-resize/);
 });
 
 test("PDF and CSV pages show a file chooser", async ({ page }) => {
@@ -162,3 +162,113 @@ test("A signed-in user gets a profile menu and can log out", async ({ page }) =>
     await page.click('#fzMenu [data-fz="logout"]');
     await expect(page.locator("#fzAccount")).toHaveText("Sign in");
 });
+
+test("Short words find tools, and the summarizer works", async ({ page }) => {
+    await page.goto("/index.html");
+    await page.fill("#toolSearch", "img");
+    await expect(page.locator("#searchSuggestions")).toContainText("Image Resize");
+    await open(page, "ai-text-summarizer");
+    await page.fill("#in", "Cats like milk. Dogs like bones. Cats and dogs play.");
+    await page.click("#go");
+    await expect(page.locator("#out")).not.toHaveValue("");
+});
+
+test("Split PDF shows page previews you can pick", async ({ page }) => {
+    await open(page, "split-pdf");
+    await page.addScriptTag({ url: "/js/vendor/pdf-lib.min.js" });
+    const bytes = await page.evaluate(async () => { const d = await PDFLib.PDFDocument.create(); d.addPage(); d.addPage(); return Array.from(await d.save()); });
+    await page.setInputFiles("#file", { name: "a.pdf", mimeType: "application/pdf", buffer: Buffer.from(bytes) });
+    await page.locator(".fz-pages figure").nth(1).click();
+    await expect(page.locator("#pages")).toHaveValue("2");
+});
+
+test("Create account checks passwords and sends verification", async ({ page }) => {
+    await page.addInitScript(() => {
+        const user = { emailVerified: false, updateProfile: async p => window.fzName = p.displayName, sendEmailVerification: async () => window.fzSent = true };
+        const auth = () => ({ onAuthStateChanged: f => f(null), createUserWithEmailAndPassword: async () => ({ user }), signOut: async () => {} });
+        window.FZ_FIREBASE = { apiKey: "test" };
+        window.firebase = { initializeApp() {}, auth };
+    });
+    await page.goto("/tools.html");
+    await page.click("#fzAccount");
+    await page.click('.tabs [data-fz="signup"]');
+    await page.fill("#first", "Asha");
+    await page.fill("#last", "Rao");
+    await page.fill("#email", "a@example.com");
+    await page.fill("#password", "secret123");
+    await page.fill("#confirm", "secret124");
+    await page.click("#fzForm .main");
+    await expect(page.locator("#fzMsg")).toContainText("do not match");
+    await page.fill("#confirm", "secret123");
+    await page.click("#fzForm .main");
+    await expect(page.locator("#fzMsg")).toContainText("Account created");
+    expect(await page.evaluate(() => [window.fzName, window.fzSent])).toEqual(["Asha Rao", true]);
+});
+
+const pick = async (page, id, files) => {
+    await open(page, id);
+    await page.setInputFiles("#file", files.map(([name, text]) => ({ name, mimeType: "text/plain", buffer: Buffer.from(text) })));
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#go")]);
+    return download;
+};
+
+test("Spreadsheet round trip keeps the data", async ({ page }) => {
+    for (const type of ["xlsx", "ods"]) {
+        const made = await pick(page, `csv-to-${type}`, [["a.csv", 'name,note\nAsha,"x, y"']]);
+        const bytes = require("fs").readFileSync(await made.path());
+        await open(page, `${type}-to-json`);
+        await page.setInputFiles("#file", { name: "a." + type, mimeType: "application/zip", buffer: bytes });
+        const [download] = await Promise.all([page.waitForEvent("download"), page.click("#go")]);
+        expect(JSON.parse(require("fs").readFileSync(await download.path(), "utf8"))).toEqual([{ name: "Asha", note: "x, y" }]);
+    }
+});
+
+test("Document, merge and split conversions download", async ({ page }) => {
+    expect((await pick(page, "md-to-docx", [["a.md", "# Hi"]])).suggestedFilename()).toBe("a.docx");
+    expect((await pick(page, "merge-csv", [["a.csv", "n\n1"], ["b.csv", "n\n2"]])).suggestedFilename()).toBe("merged.csv");
+    expect((await pick(page, "split-text", [["a.txt", "1\n2\n3\n4"]])).suggestedFilename()).toBe("a-split.zip");
+});
+
+test("Preview shows the result before downloading", async ({ page }) => {
+    await open(page, "csv-to-json");
+    await page.setInputFiles("#file", { name: "a.csv", mimeType: "text/csv", buffer: Buffer.from("name\nAsha") });
+    await page.click(".fz-look");
+    await expect(page.locator("#fzPreview pre")).toContainText("Asha");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#fzPreview .save")]);
+    expect(download.suggestedFilename()).toBe("a.json");
+});
+
+test("Sidebar is A to Z and calculator results need no scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await open(page, "lumpsum-calculator");
+    const names = await page.locator(".siblings a").allTextContents();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    const card = page.locator("#workspace .card");
+    expect(await card.evaluate(c => c.scrollHeight - c.clientHeight)).toBeLessThan(3);
+});
+
+test("Format Converter switches formats and converts", async ({ page }) => {
+    await open(page, "format-converter");
+    await page.fill("#from", "CSV");
+    await page.locator("#from").dispatchEvent("change");
+    await expect(page).toHaveURL(/from=csv/);
+    await page.fill("#to", "JSON");
+    await page.locator("#to").dispatchEvent("change");
+    await expect(page).toHaveURL(/to=json/);
+    await page.setInputFiles("#file", { name: "a.csv", mimeType: "text/csv", buffer: Buffer.from("n\n1") });
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#go")]);
+    expect(download.suggestedFilename()).toBe("a.json");
+});
+
+for (const compress of [false, true]) {
+    test(`ZIP Creator makes a valid archive, compressed: ${compress}`, async ({ page }) => {
+        await page.addInitScript(() => delete window.showSaveFilePicker);
+        await open(page, "zip-files");
+        await page.setInputFiles("#file", [{ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("hello ".repeat(500)) },
+            { name: "తెలుగు.txt", mimeType: "text/plain", buffer: Buffer.from("x") }]);
+        if (compress) await page.check("#compress");
+        const [download] = await Promise.all([page.waitForEvent("download"), page.click("#go")]);
+        const out = require("child_process").execSync(`unzip -t "${await download.path()}" 2>&1 || python -m zipfile -t "${await download.path()}"`).toString();
+        expect(out).toMatch(/No errors|Done testing/);
+    });
+}

@@ -45,3 +45,65 @@ header,.navbar,.siblings,aside{background:#121316e6!important;border-color:#ffff
 #megaBtn:hover{border-color:#fff;background:#26272c}
 .siblings a.active,aside a.active{background:#ffffff14!important}
 input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:0;border-radius:8px;background:var(--grad);color:#111;font-weight:bold}
+
+/* pointers that stay visible in dark and light */
+html,body,body *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Cpath%20d%3D%27M5%203L26%2019H16L21%2028L15%2031L11%2021L5%2026Z%27%20fill%3D%27%23111%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.5%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") 5 3, auto!important}
+a,a *,button,button *,select,label[for=file],#drop,#drop *,input[type=range],input[type=checkbox],input[type=color],input[type=file],input[type=file]::file-selector-button,#field,.fz-pages figure,.fz-pages figure *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Cpath%20d%3D%27M11%2017V6a2.5%202.5%200%20015%200v8a2.3%202.3%200%20014.500%201v1a2.3%202.3%200%20014.500%201v2a2%202%200%20014%201c0%204-2%207-3%2011H13c-1-5-4-7-8-11a2.500%202.500%200%20013.500-3Z%27%20fill%3D%27%23111%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") 13 4, pointer!important}
+input:not([type]),input[type=text],input[type=search],input[type=email],input[type=password],input[type=number],input[type=tel],textarea{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Cpath%20d%3D%27M11%206h10M16%206v20M11%2026h10%27%20stroke%3D%27%23fff%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M11%206h10M16%206v20M11%2026h10%27%20stroke%3D%27%23111%27%20stroke-width%3D%272.500%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") 16 16, text!important}
+/* colourful icons */
+[data-ico]::before{content:attr(data-ico);display:inline-grid;place-items:center;flex-shrink:0;width:32px;height:32px;margin-right:10px;border-radius:9px;background:#ffffff14;font:18px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;vertical-align:middle}
+.tool[data-ico]::before,.category-card[data-ico]::before,.popular-tool[data-ico]::before{width:46px;height:46px;font-size:26px;transition:transform .25s}
+.tool[data-ico]:hover::before,.category-card[data-ico]:hover::before{transform:scale(1.2) rotate(-8deg)}
+[data-ico]>i,[data-ico]>svg:not(.card-arrow){display:none!important}
+.siblings a[data-ico]{display:flex;align-items:center}
+html.fz-light [data-ico]::before{filter:invert(1) hue-rotate(180deg)}
+/* click and success animations */
+.fz-ripple{position:fixed;z-index:999;width:12px;height:12px;margin:-6px;border-radius:50%;border:2px solid #60a5fa;pointer-events:none;animation:ripple .6s ease-out forwards}
+@keyframes ripple{to{transform:scale(7);opacity:0}}
+.fz-bit{position:fixed;bottom:-30px;z-index:999;font-size:22px;pointer-events:none;animation:bit 1.4s ease-out forwards}
+@keyframes bit{to{transform:translateY(-70vh) rotate(360deg);opacity:0}}
+/* drag and drop, page previews */
+.card.over{outline:3px dashed #60a5fa}
+.fz-hint{margin-bottom:10px;padding:14px;border:2px dashed #ffffff44;border-radius:12px;text-align:center}
+.app .card.wide{max-width:900px}
+.fz-pages{display:flex;flex-wrap:wrap;gap:12px;max-height:300px;overflow:auto;margin:14px 0}
+.fz-pages figure{margin:0;padding:8px;border:2px solid #ffffff22;border-radius:10px;text-align:center;animation:pop .3s ease;transition:transform .2s}
+.fz-pages figure:hover{transform:translateY(-4px);border-color:#60a5fa}
+.fz-pages figure.picked{border-color:#22c55e;box-shadow:0 0 14px #22c55e77}
+.fz-pages canvas{display:block;background:#fff}.fz-pages figcaption{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.fz-ripple,.fz-bit{display:none}}
+
+/* icons on buttons and upload boxes */
+#drop::before{content:"📂";font-size:38px;animation:bob 2s ease-in-out infinite alternate}
+#go::before{content:"⚡ "}[data-do=copy]::before{content:"📋 "}[data-do=clear]::before{content:"🧹 "}
+[data-do=format]::before{content:"✨ "}[data-do=minify]::before{content:"🗜️ "}[data-do=run]::before{content:"▶️ "}
+.app #workspace>.actions{justify-content:center}
+.app #workspace>.actions .download:last-child{margin-left:0}
+/* colourful floating icons */
+#fzbg b{border:0;padding:0;font:34px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;opacity:.6}
+html.fz-light #fzbg b{filter:invert(1) hue-rotate(180deg)}
+#fzbg b{color:#fff!important;opacity:.75}
+/* preview window */
+.fz-look{background:#222327;color:#fff}
+#fzPreview{width:min(900px,94vw);height:88vh;margin:auto;padding:0;border:1px solid #ffffff33;border-radius:16px;background:#141518;color:#eee}
+#fzPreview[open]{display:flex;flex-direction:column}
+#fzPreview::backdrop{background:#000b}
+#fzPreview .bar{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid #ffffff22}
+#fzPreview .bar strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fzPreview button{padding:9px 16px;border:1px solid #555;border-radius:9px;background:#222327;color:#fff;font-weight:bold}
+#fzPreview .save{background:#e8eaed;color:#111}
+#fzPreview .body{flex:1;overflow:auto;padding:16px;text-align:center}
+#fzPreview img,#fzPreview canvas{max-width:100%;margin:0 auto 14px;display:block;background:#fff}
+#fzPreview pre{text-align:left;white-space:pre-wrap;font:13px/1.6 Consolas,monospace}
+/* calculators use the full width: inputs left, results right */
+@media(min-width:1000px){
+.app #workspace .card:has(>#answer){max-width:1200px;display:grid;grid-template-columns:1.2fr 1fr;column-gap:32px;align-content:center}
+.card:has(>#answer)>*{grid-column:1}
+.card>#answer{grid-column:2;grid-row:1/span 12;align-self:center}
+.card #donut{width:120px;height:120px;margin-top:12px}
+.card:has(>#answer) .out{margin-top:8px;padding:10px 14px}
+}
+.picks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin-bottom:10px}
+.picks label{display:flex;align-items:center;gap:8px;font-weight:bold}.picks .pick{width:170px;margin:0}.picks b{font-size:24px}.picks small{width:100%;text-align:center;color:#999}
+#engine{display:flex;flex-direction:column;min-height:0}
+progress{width:100%;height:10px;accent-color:#60a5fa}

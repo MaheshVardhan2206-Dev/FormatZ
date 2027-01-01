@@ -69,8 +69,8 @@
         const bg = document.createElement("div");
         bg.id = "fzbg";
         bg.setAttribute("aria-hidden", "true");
-        bg.innerHTML = "<i></i><i></i><i></i>" + ["PDF", "JPG", "DOC", "MP3", "{ }", "PNG", "CSV", "₹", "QR", "ZIP"]
-            .map((t, n) => `<b style="left:${3 + n * 10}%;animation-duration:${16 + (n * 7) % 13}s;animation-delay:-${n * 3}s">${t}</b>`).join("");
+        bg.innerHTML = "<i></i><i></i><i></i>" + ["📄", "🖼️", "🎵", "🎬", "📊", "🔐", "🧮", "💰", "🎨", "✂️", "📈", "🔳", "📝", "🗜️"]
+            .map((t, n) => `<b style="left:${2 + n * 7}%;animation-duration:${16 + (n * 7) % 13}s;animation-delay:-${n * 3}s">${t}</b>`).join("");
         document.documentElement.appendChild(bg);
 
         const header = document.querySelector("header");
@@ -83,8 +83,8 @@
         menu.id = "mega";
         menu.hidden = true;
         menu.innerHTML = FZ_CATEGORIES.map(c => {
-            const list = FZ_TOOLS.filter(t => fzGroup(t) === c.id);
-            return list.length ? `<div><strong>${c.name}</strong>${list.map(t => `<a href="tool.html?id=${t.id}">${t.name}</a>`).join("")}</div>` : "";
+            const list = FZ_TOOLS.filter(t => !t.hidden && fzGroup(t) === c.id).sort((a, b) => a.script.endsWith("convert.js") - b.script.endsWith("convert.js"));
+            return list.length ? `<div><strong>${c.name}</strong>${list.slice(0, 12).map(t => `<a href="tool.html?id=${t.id}">${t.name}</a>`).join("")}${list.length > 12 ? `<a href="tools.html#${c.id}"><b>All ${list.length} →</b></a>` : ""}</div>` : "";
         }).join("");
         header.insertBefore(button, header.querySelector("#related, .nav-actions"));
         document.body.appendChild(menu);
@@ -109,4 +109,9 @@ addEventListener("DOMContentLoaded", () => {
         document.body.appendChild(app);
     };
     document.body.appendChild(settings);
+});
+addEventListener("DOMContentLoaded", () => {
+    const script = document.createElement("script");
+    script.src = "js/ui.js";
+    document.body.appendChild(script);
 });

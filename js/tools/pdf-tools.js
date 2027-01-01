@@ -6,6 +6,7 @@
     const extra = {
         "split-pdf": '<label>Pages <input id="pages" class="pick" placeholder="e.g. 1-3,5 (empty = every page)"></label>',
         "rotate-pdf": '<label>Turn <select id="angle"><option value="90">90° right</option><option value="180">180°</option><option value="270">90° left</option></select></label>',
+        "crop-pdf": '<label>Trim from each edge (%) <input id="trim" class="pick" type="number" value="5" min="1" max="40"></label>',
         "watermark-pdf": '<label>Watermark text <input id="mark" class="pick" value="CONFIDENTIAL" maxlength="40"></label>'
     }[id] || "";
     box.innerHTML = `<div class="card"><label id="drop"><strong>Choose ${images ? "images" : "PDF"}</strong><span>or drag and drop (up to 25 MB)</span><input type="file" id="file" accept="${images ? "image/jpeg,image/png" : "application/pdf"}" ${images ? "multiple" : ""}></label>
@@ -92,7 +93,12 @@
             for (let i = 0; i < pages.length; i++) zip.file(`${name}-${i + 1}.pdf`, await (await copy([i])).save());
             return save(await zip.generateAsync({ type: "blob" }), name + "-split.zip", "application/zip");
         }
-        if (id === "rotate-pdf") pages.forEach(p => p.setRotation(degrees((p.getRotation().angle + Number($("angle").value)) % 360)));
+        if (id === "crop-pdf") {
+            const t = Number($("trim").value) / 100;
+            if (!(t > 0 && t <= 0.4)) fail("Enter a trim between 1 and 40.");
+            pages.forEach(p => { const b = p.getCropBox(); p.setCropBox(b.x + b.width * t, b.y + b.height * t, b.width * (1 - 2 * t), b.height * (1 - 2 * t)); });
+        }
+        else if (id === "rotate-pdf") pages.forEach(p => p.setRotation(degrees((p.getRotation().angle + Number($("angle").value)) % 360)));
         else {
             const font = await doc.embedFont(StandardFonts.HelveticaBold), mark = id === "watermark-pdf";
             const text = mark ? $("mark").value.trim() : "";

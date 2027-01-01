@@ -4,18 +4,18 @@
     const loan = (p, r, n) => { const i = r / 1200; return i ? p * i * (1 + i) ** n / ((1 + i) ** n - 1) : p / n; };
     // each tool: fields [label, default], then a function returning [label, value] rows
     const tools = {
-        "sip-calculator": [[["Monthly investment (₹)", 5000], ["Expected return (% a year)", 12], ["Years", 10]], (p, r, y) => {
+        "sip-calculator": [[["Monthly investment (₹)", 5000], ["Expected return (% a year)", 12], ["Years", 10], ["Inflation (% a year)", 6]], (p, r, y, f) => {
             const i = r / 1200, n = y * 12, total = i ? p * ((1 + i) ** n - 1) / i * (1 + i) : p * n;
-            return [["Invested", p * n], ["Estimated returns", total - p * n], ["Maturity value", total]];
+            return [["Invested", p * n], ["Estimated returns", total - p * n], ["Maturity value", total], ["Value in today's money", total / (1 + f / 100) ** y]];
         }],
-        "swp-calculator": [[["Total investment (₹)", 1000000], ["Monthly withdrawal (₹)", 8000], ["Expected return (% a year)", 8], ["Years", 10]], (p, w, r, y) => {
+        "swp-calculator": [[["Total investment (₹)", 1000000], ["Monthly withdrawal (₹)", 8000], ["Expected return (% a year)", 8], ["Years", 10], ["Inflation (% a year)", 6]], (p, w, r, y, f) => {
             let left = p, taken = 0, months = 0;
             while (months < y * 12 && left > 0) { const out = Math.min(w, left); left = (left - out) * (1 + r / 1200); taken += out; months++; }
-            return [["Total withdrawn", taken], ["Balance at end", left], ["Months paid", months + " of " + y * 12]];
+            return [["Total withdrawn", taken], ["Balance at end", left], ["Months paid", months + " of " + y * 12], ["Balance in today's money", left / (1 + f / 100) ** y]];
         }],
-        "lumpsum-calculator": [[["Investment (₹)", 100000], ["Expected return (% a year)", 12], ["Years", 10]], (p, r, y) => {
+        "lumpsum-calculator": [[["Investment (₹)", 100000], ["Expected return (% a year)", 12], ["Years", 10], ["Inflation (% a year)", 6]], (p, r, y, f) => {
             const total = p * (1 + r / 100) ** y;
-            return [["Invested", p], ["Estimated returns", total - p], ["Maturity value", total]];
+            return [["Invested", p], ["Estimated returns", total - p], ["Maturity value", total], ["Value in today's money", total / (1 + f / 100) ** y]];
         }],
         "fd-calculator": [[["Deposit (₹)", 100000], ["Interest (% a year)", 7], ["Years", 5]], (p, r, y) => {
             const total = p * (1 + r / 400) ** (4 * y);
@@ -50,7 +50,7 @@
         const rows = bad ? [] : work(...values);
         const valid = !bad && rows.every(([, v]) => typeof v === "string" ? !/NaN|Infinity/.test(v) : Number.isFinite(v));
         box.querySelector("#answer").innerHTML = valid ? rows.map(([n, v]) => `<div class="out"><span>${n}</span><b>${typeof v === "string" ? v : "₹" + Math.round(v).toLocaleString("en-IN")}</b></div>`).join("") : "";
-        if (valid && rows.length === 3 && typeof rows[2][1] === "number" && rows[2][1] > 0 && !rows[0][0].startsWith("Total w") && !rows[0][0].startsWith("Monthly")) {
+        if (valid && rows.length >= 3 && typeof rows[2][1] === "number" && rows[2][1] > 0 && !rows[0][0].startsWith("Total w") && !rows[0][0].startsWith("Monthly")) {
             const part = Math.min(100, rows[0][1] / rows[2][1] * 100);
             box.querySelector("#answer").insertAdjacentHTML("beforeend", `<div id="donut" role="img" aria-label="${Math.round(part)}% is your own money" style="background:conic-gradient(var(--a) ${part}%,var(--b) 0)"></div>`);
         }

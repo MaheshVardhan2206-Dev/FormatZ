@@ -34,3 +34,9 @@ html.fz-light :is(img,canvas,video,iframe,.picker){filter:invert(1) hue-rotate(1
 @media(max-width:1250px){.fz-links,.navbar .nav-links a i{display:none}}
 @media(max-width:600px){header.fz-bar{gap:6px;padding:8px}#related{display:none}#fzAccount span{display:none}}
 @media print{#fzCookie,#fzMenu,#fzTheme,#fzAccount{display:none!important}}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:10px;border:0;border-bottom:3px solid #333;background:none;color:#aaa;font-weight:bold}
+.tabs button.on{border-color:#60a5fa;color:#fff}
+[data-fz=google]::before{content:"🌐 "}[data-fz=github]::before{content:"🐙 "}[data-fz=microsoft]::before{content:"🪟 "}
+[data-fz=phone]::before{content:"📱 "}#fzDialog .wide[data-fz=close]::before{content:"🚶 "}[data-fz=sendcode]::before{content:"📨 "}
+#fzAccount:not(:has(img,i))::before{content:"👤"}

@@ -61,6 +61,7 @@ const FZ_TOOLS = [
     { id: "cagr-calculator", name: "CAGR Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "Yearly growth rate" },
     { id: "gst-calculator", name: "GST Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "Add GST to an amount" },
     { id: "split-pdf", name: "Split PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Extract pages or split every page" },
+    { id: "crop-pdf", name: "Crop PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Trim the margins of every page" },
     { id: "rotate-pdf", name: "Rotate PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Turn all pages of a PDF" },
     { id: "watermark-pdf", name: "Watermark PDF", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Add text across every page" },
     { id: "page-numbers-pdf", name: "Add Page Numbers", category: "documents", icon: "file-text", status: "available", script: "js/tools/pdf-tools.js", description: "Number the pages of a PDF" },
@@ -70,3 +71,52 @@ const FZ_TOOLS = [
 
 // related tools are grouped together; every "...-calculator" belongs to Calculators
 const fzGroup = tool => tool.id.endsWith("-calculator") ? "calculators" : tool.category;
+
+// short words people type, and what they mean
+const FZ_ALIASES = { img: "image", imgs: "image", pic: "image", photo: "image", picture: "image", doc: "document", docs: "document",
+    vid: "video", aud: "audio", song: "audio", music: "audio", calc: "calculator", pwd: "password", pass: "password", loan: "emi",
+    interest: "calculator", tax: "gst", color: "color", colour: "color", num: "number", convert: "converter", ai: "summarizer" };
+function fzSearch(query) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean).map(w => FZ_ALIASES[w] || w);
+    if (!words.length) return [];
+    const scored = FZ_TOOLS.map(t => {
+        const name = t.name.toLowerCase();
+        const all = [name, t.description, t.id, (FZ_CATEGORIES.find(c => c.id === fzGroup(t)) || {}).name].join(" ").toLowerCase();
+        const hit = words.every(w => w.length < 3 ? all.split(/\W+/).some(x => x.startsWith(w)) : all.includes(w));
+        return [t, hit ? (words.every(w => name.includes(w)) ? 2 : 1) : 0];
+    });
+    return scored.filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+
+/* format pair, merge and split tools, all run by js/tools/convert.js */
+(function () {
+    const add = (id, name, category, description) => {
+        if (!FZ_TOOLS.some(t => t.id === id)) FZ_TOOLS.push({ id, name, category, icon: "file", status: "available", script: "js/tools/convert.js", description });
+    };
+    const pairs = (from, to, category) => from.forEach(a => to.forEach(b => {
+        if (a !== b) add(`${a}-to-${b}`, `${a.toUpperCase()} to ${b.toUpperCase()}`, category, `Convert ${a.toUpperCase()} files to ${b.toUpperCase()}`);
+    }));
+    pairs(["jpg", "png", "webp", "gif", "bmp", "svg"], ["jpg", "png", "webp", "bmp", "ico", "pdf"], "images");
+    pairs(["mp3", "wav", "m4a", "ogg", "flac", "aac"], ["mp3", "wav"], "audio");
+    pairs(["mp4", "webm", "mov"], ["mp3", "wav"], "audio");
+    pairs(["xlsx", "ods", "csv", "tsv", "json"], ["xlsx", "ods", "csv", "tsv", "json", "html", "pdf"], "data");
+    pairs(["docx"], ["pdf", "txt", "html"], "documents");
+    pairs(["txt", "md", "html"], ["pdf", "txt", "html", "docx"], "documents");
+    pairs(["pdf"], ["txt", "html", "png"], "documents");
+    pairs(["pptx"], ["txt", "html", "docx"], "documents");
+    [["merge-images", "Merge Images", "images"], ["split-image", "Split Image", "images"], ["merge-text", "Merge Text Files", "documents"], ["split-text", "Split Text File", "documents"],
+     ["merge-csv", "Merge CSV", "data"], ["split-csv", "Split CSV", "data"], ["merge-excel", "Merge Excel", "data"], ["split-excel", "Split Excel Sheets", "data"]]
+        .forEach(([id, name, category]) => add(id, name, category, name + " in your browser"));
+})();
+
+// show everything in A to Z order
+FZ_TOOLS.sort((a, b) => a.name.localeCompare(b.name));
+FZ_CATEGORIES.sort((a, b) => a.name.localeCompare(b.name));
+
+/* one Format Converter in the lists; the single format pages stay reachable by search */
+FZ_TOOLS.forEach(t => {
+    if (t.script.endsWith("/convert.js") && t.id.includes("-to-") || ["jpg-to-png", "word-to-pdf", "audio-converter", "video-to-mp3"].includes(t.id)) t.hidden = true;
+});
+FZ_TOOLS.unshift(
+    { id: "format-converter", name: "Format Converter", category: "documents", icon: "file", status: "available", script: "js/tools/format-converter.js", description: "Convert any supported document, image, sheet, audio or video format" },
+    { id: "zip-files", name: "ZIP Creator", category: "documents", icon: "file", status: "available", script: "js/tools/zip.js", description: "Put files and folders into a zip archive" });

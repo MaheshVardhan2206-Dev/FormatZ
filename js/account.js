@@ -24,7 +24,7 @@
     if (!header) { header = make("header"); document.body.prepend(header); }
     header.classList.add("fz-bar");
     if (!header.querySelector(".nav-links")) {
-        const links = make("nav", { className: "fz-links" }, [["index.html", "Home"], ["tools.html", "All Tools"], ["tools.html#documents", "Categories"], ["index.html#about", "About"]]
+        const links = make("nav", { className: "fz-links" }, [["index.html", "Home"], ["tools.html", "All Tools"], ["tool.html?id=format-converter", "Converter"], ["tools.html#documents", "Categories"], ["index.html#about", "About"]]
             .map(([h, n]) => `<a href="${h}">${n}</a>`).join("") + '<button type="button" data-fz="guide">Help</button>');
         header.querySelector(".brand")?.after(links);
     }
@@ -49,6 +49,8 @@
         "auth/email-already-in-use": "That email already has an account. Sign in instead.",
         "auth/weak-password": "Use at least 8 characters.",
         "auth/invalid-email": "Check the email address.",
+        "fz/unverified": "Verify your email first. Open the link we sent you.",
+        "auth/configuration-not-found": "Enable sign-in methods in Firebase Authentication.",
         "auth/popup-closed-by-user": "The sign-in window was closed.",
         "auth/unauthorized-domain": "Add this website under Authorized domains in Firebase.",
         "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase yet.",
@@ -59,22 +61,51 @@
 
     async function run(action, done) {
         if (!auth) return msg("Sign-in is not set up yet. Add your Firebase settings in js/firebase-config.js.");
+        if (location.protocol === "file:") return msg("Sign-in does not work from a file. Open the site with Live Server.");
         msg("Please wait...", "");
         try { await action(); if (done) msg(done, "success"); } catch (e) { msg(friendly(e), "error"); }
     }
 
+    const tabs = active => `<div class="tabs"><button type="button" data-fz="signin" class="${active ? "" : "on"}">Sign in</button><button type="button" data-fz="signup" class="${active ? "on" : ""}">Create account</button></div>`;
+    const social = `<button class="wide" data-fz="google">Continue with Google</button>
+        <div class="two"><button class="wide" data-fz="github">GitHub</button><button class="wide" data-fz="microsoft">Microsoft</button></div>`;
+    const extras = `<button class="wide" data-fz="phone">Use mobile number</button><button class="wide" data-fz="close">Continue without signing in</button>
+        <small>By continuing you accept the <a href="terms.html">Terms and Privacy</a>.</small>`;
+
     function signIn() {
-        open("Welcome to FormatZ", `<button class="wide" data-fz="google">Continue with Google</button>
-            <div class="two"><button class="wide" data-fz="github">GitHub</button><button class="wide" data-fz="microsoft">Microsoft</button></div>
+        open("Welcome to FormatZ", `${tabs(false)}${social}
             <form id="fzForm"><input id="email" type="email" autocomplete="username" placeholder="Email" required>
-            <input id="password" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" minlength="8" required>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
             <button class="wide main">Sign in</button></form>
-            <div class="two"><button class="link" data-fz="signup">Create account</button><button class="link" data-fz="reset">Forgot password?</button></div>
-            <button class="wide" data-fz="phone">Use mobile number</button><button class="wide" data-fz="close">Continue without signing in</button>
-            <small>By continuing you accept the <a href="terms.html">Terms and Privacy</a>.</small>`);
+            <button class="link" data-fz="reset">Forgot password?</button><button class="link" data-fz="resend">Resend verification email</button>${extras}`);
         dialog.querySelector("#fzForm").onsubmit = e => {
             e.preventDefault();
-            run(async () => { await auth.signInWithEmailAndPassword(value("email"), value("password")); dialog.close(); });
+            run(async () => {
+                const { user: u } = await auth.signInWithEmailAndPassword(value("email"), value("password"));
+                if (!u.emailVerified) { await auth.signOut(); throw { code: "fz/unverified" }; }
+                dialog.close();
+            });
+        };
+    }
+
+    function signUp() {
+        open("Create your account", `${tabs(true)}
+            <form id="fzForm"><div class="two"><input id="first" autocomplete="given-name" placeholder="First name" maxlength="30" required>
+            <input id="last" autocomplete="family-name" placeholder="Last name" maxlength="30" required></div>
+            <input id="email" type="email" autocomplete="username" placeholder="Email" required>
+            <input id="password" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" minlength="8" required>
+            <input id="confirm" type="password" autocomplete="new-password" placeholder="Confirm password" minlength="8" required>
+            <button class="wide main">Create account</button></form>
+            <small>We email you a verification link. Open it, then sign in.</small>${social}${extras}`);
+        dialog.querySelector("#fzForm").onsubmit = e => {
+            e.preventDefault();
+            if (value("password") !== value("confirm")) return msg("The two passwords do not match.", "error");
+            run(async () => {
+                const { user: u } = await auth.createUserWithEmailAndPassword(value("email"), value("password"));
+                await u.updateProfile({ displayName: `${value("first")} ${value("last")}` });
+                await u.sendEmailVerification();
+                await auth.signOut();
+            }, "Account created. Open the link we emailed you (check spam), then sign in.");
         };
     }
 
@@ -139,10 +170,14 @@
         google: () => run(async () => { await auth.signInWithPopup(provider("GoogleAuthProvider")); dialog.close(); }),
         github: () => run(async () => { await auth.signInWithPopup(provider("GithubAuthProvider")); dialog.close(); }),
         microsoft: () => run(async () => { await auth.signInWithPopup(new firebase.auth.OAuthProvider("microsoft.com")); dialog.close(); }),
-        signup: () => {
-            const form = dialog.querySelector("#fzForm");
-            if (!form.reportValidity()) return;
-            run(async () => { const r = await auth.createUserWithEmailAndPassword(value("email"), value("password")); await r.user.sendEmailVerification(); }, "Account created. Check your email to verify it.");
+        signup: signUp,
+        resend: () => {
+            if (!value("email") || !value("password")) return msg("Type your email and password first.");
+            run(async () => {
+                const { user: u } = await auth.signInWithEmailAndPassword(value("email"), value("password"));
+                if (!u.emailVerified) await u.sendEmailVerification();
+                await auth.signOut();
+            }, "Check your email for the verification link.");
         },
         reset: () => {
             if (!value("email")) return msg("Type your email above first.");
@@ -193,7 +228,11 @@
             if (!window.firebase) { await load("js/vendor/firebase-app-compat.js"); await load("js/vendor/firebase-auth-compat.js"); }
             firebase.initializeApp(config);
             auth = firebase.auth();
-            auth.onAuthStateChanged(u => { user = u; paint(); });
+            auth.onAuthStateChanged(u => {
+                const unverified = u && !u.emailVerified && u.providerData.some(p => p.providerId === "password");
+                user = unverified ? null : u;
+                paint();
+            });
         })().catch(() => console.warn("Sign-in could not start."));
     }
 })();

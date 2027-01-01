@@ -97,12 +97,7 @@ function showSuggestions(query) {
         return;
     }
 
-    const matchingTools = tools
-        .filter(tool =>
-            tool.name.toLowerCase().includes(value) ||
-            tool.description.toLowerCase().includes(value)
-        )
-        .slice(0, 6);
+    const matchingTools = fzSearch(value).slice(0, 6);
 
     const matchingCategories = categories
         .filter(category =>
@@ -210,16 +205,7 @@ suggestionsBox.addEventListener("click", event => {
 
     if (selected.dataset.type === "tool") {
 
-        const matchingTools = tools
-            .filter(tool =>
-                tool.name.toLowerCase().includes(
-                    searchInput.value.toLowerCase().trim()
-                ) ||
-                tool.description.toLowerCase().includes(
-                    searchInput.value.toLowerCase().trim()
-                )
-            )
-            .slice(0, 6);
+        const matchingTools = fzSearch(searchInput.value).slice(0, 6);
 
         const tool = matchingTools[index];
 
@@ -287,10 +273,7 @@ searchButton.addEventListener("click", () => {
         return;
     }
 
-    const firstTool = tools.find(tool =>
-        tool.name.toLowerCase().includes(query.toLowerCase()) ||
-        tool.description.toLowerCase().includes(query.toLowerCase())
-    );
+    const firstTool = fzSearch(query)[0];
 
     const firstCategory = categories.find(category =>
         category.name.toLowerCase().includes(query.toLowerCase())
