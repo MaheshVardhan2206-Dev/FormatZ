@@ -112,6 +112,13 @@ function show(){
             return items.length?`<a class="box tool group ready" href="tool.html?id=${items[0].id}"><em>${items.length} tool${items.length>1?"s":""}</em><i data-lucide="${c.icon}"></i><h3>${c.name}</h3></a>`:"";
         }).join("");
     } else $("grid").innerHTML=list.map((t,i)=>`<a class="box tool ${t.status==="available"?"ready":"soon"}" style="animation-delay:${Math.min(i,16)*40}ms" href="tool.html?id=${t.id}"><em>${t.status==="available"?"Ready":"Coming soon"}</em><i data-lucide="${t.icon}"></i><h3>${t.n}</h3></a>`).join("")||"<p>No tools found.</p>";
+    if(!q&&cat[0]==="more"){
+        const card=t=>`<a class="box tool ready" href="tool.html?id=${t.id}"><em>Ready</em><h3>${t.name}</h3></a>`;
+        $("grid").innerHTML=FZ_CATEGORIES.map(c=>{
+            const items=FZ_TOOLS.filter(t=>!t.hidden&&fzGroup(t)===c.id);
+            return items.length?`<h3 class="head">${c.name}</h3>`+items.map(card).join(""):"";
+        }).join("");
+    }
     document.querySelectorAll("aside a").forEach(a=>a.classList.toggle("active",a.dataset.k===cat[0]));
     if(window.lucide) lucide.createIcons();
 }

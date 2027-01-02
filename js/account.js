@@ -206,7 +206,7 @@
         if (e.key === "Escape") menu.hidden = true;
         if (dialog.open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select,[contenteditable]")) return;
         const key = e.key.toLowerCase();
-        if (key === "/") { const s = document.querySelector("#toolSearch, #q"); if (s) { e.preventDefault(); s.focus(); } else go("tools.html"); }
+        if (key === "/") { const s = document.querySelector("#toolSearch, #q, #fzQ"); if (s) { e.preventDefault(); s.focus(); } else go("tools.html"); }
         if (key === "h") go("index.html");
         if (key === "t") go("tools.html");
         if (key === "d") nextTheme();

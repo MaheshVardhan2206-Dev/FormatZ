@@ -1,3 +1,46 @@
+/* FormatZ's own file icons, drawn in code: a folded page, a symbol and a name tag */
+const fzIcon = (() => {
+    const colors = { red: "#e5484d", blue: "#3b82f6", green: "#16a34a", orange: "#f08c00", violet: "#7c5cff", teal: "#0d9488", pink: "#db2777", slate: "#64748b" };
+    const glyphs = {
+        lines: "M19 22h22M19 29h26M19 36h18", grid: "M18 20h28v20H18zM18 27h28M18 34h28M28 20v20",
+        photo: "M17 40l10-12 8 9 5-5 7 8zM39 22a3 3 0 100 .1", note: "M27 38V21l15-3v17M27 38a4 3 0 11-.1 0M42 35a4 3 0 11-.1 0",
+        play: "M26 20l16 11-16 11z", code: "M26 22l-9 9 9 9M38 22l9 9-9 9", lock: "M22 30h20v12H22zM26 30v-4a6 6 0 0112 0v4",
+        zip: "M32 16v4M32 23v4M32 30v4M28 37h8v6h-8z", sum: "M41 20H23l10 11-10 11h18", chart: "M18 42h28M23 42V32M32 42V22M41 42V27",
+        spark: "M32 16l4 11 11 4-11 4-4 11-4-11-11-4 11-4z", swap: "M19 25h24l-6-6M45 37H21l6 6", cut: "M22 22l20 16M22 40l20-16M20 20a3 3 0 100 .1M20 42a3 3 0 100 .1", plus: "M32 20v22M21 31h22"
+    };
+    const files = { pdf: ["red", "lines"], txt: ["slate", "lines"], md: ["slate", "code"], docx: ["blue", "lines"], pptx: ["orange", "chart"], html: ["orange", "code"],
+        xlsx: ["green", "grid"], ods: ["green", "grid"], csv: ["teal", "grid"], tsv: ["teal", "grid"], json: ["violet", "code"], xml: ["violet", "code"],
+        jpg: ["green", "photo"], png: ["blue", "photo"], webp: ["teal", "photo"], gif: ["orange", "photo"], bmp: ["red", "photo"], svg: ["orange", "photo"], ico: ["violet", "photo"],
+        mp3: ["pink", "note"], wav: ["violet", "note"], m4a: ["pink", "note"], ogg: ["orange", "note"], flac: ["teal", "note"], aac: ["red", "note"],
+        mp4: ["violet", "play"], webm: ["blue", "play"], mov: ["slate", "play"], zip: ["orange", "zip"] };
+    // tools and categories: [label, colour, symbol]
+    const named = { "pdf-to-word": ["DOC", "blue", "swap"], "word-to-pdf": ["PDF", "red", "swap"], "merge-pdf": ["PDF", "red", "plus"], "split-pdf": ["PDF", "red", "cut"],
+        "compress-pdf": ["PDF", "red", "zip"], "crop-pdf": ["CROP", "red", "cut"], "rotate-pdf": ["TURN", "red", "swap"], "watermark-pdf": ["MARK", "red", "lines"],
+        "page-numbers-pdf": ["123", "red", "lines"], "office-converter": ["DOC", "blue", "swap"], "format-converter": ["ANY", "violet", "swap"], "zip-files": ["ZIP", "orange", "zip"],
+        "image-resize": ["SIZE", "blue", "photo"], "image-compressor": ["MIN", "teal", "photo"], "video-to-mp3": ["MP3", "violet", "play"], "audio-converter": ["WAV", "pink", "note"],
+        "json-formatter": ["JSON", "violet", "code"], "xml-formatter": ["XML", "violet", "code"], base64: ["B64", "slate", "code"], "uuid-generator": ["UUID", "slate", "code"],
+        "url-encoder": ["URL", "blue", "code"], "hash-generator": ["HASH", "slate", "lock"], "password-generator": ["KEY", "green", "lock"], "csv-viewer": ["CSV", "teal", "grid"],
+        "color-picker": ["HEX", "pink", "photo"], "invoice-maker": ["BILL", "green", "lines"], "qr-code-generator": ["QR", "slate", "grid"], "word-counter": ["ABC", "blue", "lines"],
+        "case-converter": ["Aa", "blue", "swap"], "unit-converter": ["UNIT", "teal", "swap"], "ai-text-summarizer": ["SUM", "violet", "lines"],
+        documents: ["DOC", "blue", "lines"], images: ["IMG", "green", "photo"], audio: ["A/V", "pink", "note"], developer: ["DEV", "violet", "code"], ai: ["AI", "pink", "spark"],
+        security: ["SAFE", "green", "lock"], data: ["DATA", "teal", "chart"], calculators: ["CALC", "orange", "sum"], internet: ["WEB", "blue", "code"], color: ["HEX", "pink", "photo"],
+        business: ["BIZ", "slate", "chart"], education: ["EDU", "orange", "lines"], everyday: ["DAY", "teal", "plus"], maps: ["MAP", "green", "photo"], more: ["MORE", "slate", "plus"], all: ["ALL", "slate", "grid"] };
+    return key => {
+        if (!key) return "";
+        let spec = named[key];
+        const to = key.split("-to-")[1];
+        if (!spec && files[to]) spec = [to.toUpperCase(), ...files[to]];
+        if (!spec && key.endsWith("-calculator")) spec = [key.split("-")[0].slice(0, 4).toUpperCase(), "orange", key.startsWith("scientific") ? "sum" : "chart"];
+        if (!spec && /^(merge|split)-/.test(key)) spec = [key.split("-")[1].replace("excel", "xls").slice(0, 4).toUpperCase(), "teal", key.startsWith("merge") ? "plus" : "cut"];
+        if (!spec) return "";
+        const [label, color, glyph] = spec;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M14 4h26l14 14v36a6 6 0 01-6 6H14a6 6 0 01-6-6V10a6 6 0 016-6z" fill="${colors[color]}"/>`
+            + `<path d="M40 4l14 14H44a4 4 0 01-4-4z" fill="#fff" opacity=".55"/><path d="${glyphs[glyph]}" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`
+            + `<rect x="3" y="43" width="46" height="15" rx="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><text x="26" y="54.5" fill="#fff" font-family="Arial" font-weight="bold" font-size="11" text-anchor="middle">${label}</text></svg>`;
+        return "data:image/svg+xml," + encodeURIComponent(svg);
+    };
+})();
+
 /* FormatZ: colourful icons, click animations, drag and drop, PDF page previews */
 (function () {
     const icons = {
@@ -14,11 +57,11 @@
     };
     const idOf = a => new URL(a.href, location.href).searchParams.get("id");
     function decorate() {
-        const types = { jpg: "🖼️", png: "🖼️", webp: "🖼️", bmp: "🖼️", ico: "🔷", gif: "🖼️", svg: "🖼️", pdf: "📕", txt: "📃", html: "🌐", docx: "📘", md: "📝", pptx: "📙",
-            xlsx: "📗", ods: "📗", csv: "📊", tsv: "📊", json: "🧾", mp3: "🎵", wav: "🎧" };
         const set = (el, key) => {
-            const icon = icons[key] || types[(key || "").split("-to-")[1]] || (key?.startsWith("merge-") ? "🧩" : key?.startsWith("split-") ? "✂️" : "");
-            if (el && icon && el.dataset.ico !== icon) el.dataset.ico = icon;
+            const url = fzIcon(key);
+            if (!el || !url || el.dataset.ico === key) return;
+            el.dataset.ico = key;
+            el.style.setProperty("--ico", `url("${url}")`);
         };
         document.querySelectorAll(".siblings a, #mega a, a.tool:not(.group), a.popular-tool").forEach(a => set(a, idOf(a)));
         document.querySelectorAll("a.tool.group").forEach(a => set(a, (FZ_CATEGORIES.find(c => c.name === a.querySelector("h3")?.textContent) || {}).id));
@@ -38,33 +81,56 @@
         document.documentElement.appendChild(dot);
         setTimeout(() => dot.remove(), 600);
     }
+    let sound;
+    addEventListener("pointerdown", () => { sound ||= window.AudioContext && new AudioContext(); sound?.resume(); }, true);
+    function pop(delay, pitch) {
+        if (!sound) return;
+        const osc = sound.createOscillator(), gain = sound.createGain(), at = sound.currentTime + delay;
+        osc.frequency.setValueAtTime(pitch, at);
+        osc.frequency.exponentialRampToValueAtTime(90, at + 0.12);
+        gain.gain.setValueAtTime(0.25, at);
+        gain.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+        osc.connect(gain).connect(sound.destination);
+        osc.start(at);
+        osc.stop(at + 0.15);
+    }
     function burst() {
-        for (let i = 0; i < 18; i++) {
-            const bit = document.createElement("span");
-            bit.className = "fz-bit";
-            bit.textContent = ["✨", "🎉", "⭐", "✅"][i % 4];
-            bit.style.left = 20 + Math.random() * 60 + "vw";
-            bit.style.animationDelay = Math.random() * 0.3 + "s";
-            document.documentElement.appendChild(bit);
-            setTimeout(() => bit.remove(), 1800);
+        pop(0, 700); pop(0.09, 950); pop(0.18, 1250);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const colours = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#14b8a6"];
+        for (let i = 0; i < 110; i++) {
+            const paper = document.createElement("span"), side = i % 2;
+            paper.className = "fz-paper";
+            paper.style.cssText = `left:${side ? 92 : 8}vw;background:${colours[i % colours.length]};width:${6 + Math.random() * 8}px;height:${10 + Math.random() * 8}px`;
+            document.documentElement.appendChild(paper);
+            const x = (side ? -1 : 1) * Math.random() * 60, up = -(40 + Math.random() * 55), spin = Math.random() * 900;
+            paper.animate([{ transform: "translate(0,0) rotate(0)" },
+                { transform: `translate(${x * 0.7}vw,${up}vh) rotate(${spin}deg) rotateX(180deg)`, offset: 0.4 },
+                { transform: `translate(${x}vw,12vh) rotate(${spin * 2}deg) rotateX(720deg)`, opacity: 0.2 }],
+                { duration: 4200 + Math.random() * 1600, easing: "cubic-bezier(.2,.6,.5,1)", fill: "forwards" }).onfinish = () => paper.remove();
         }
     }
 
-    /* every plain file chooser also accepts drag and drop */
+    /* every plain file chooser becomes the same drag and drop box */
     function dropZones() {
-        const input = document.querySelector("#workspace .card input[type=file]:not(#drop input)");
-        const card = input?.closest(".card");
-        if (!card || card.dataset.drop) return;
-        card.dataset.drop = "1";
-        card.insertAdjacentHTML("afterbegin", '<p class="fz-hint">📥 Drag and drop your file here, or choose it below</p>');
-        card.addEventListener("dragover", e => { e.preventDefault(); card.classList.add("over"); });
-        card.addEventListener("dragleave", () => card.classList.remove("over"));
-        card.addEventListener("drop", e => {
-            e.preventDefault();
-            card.classList.remove("over");
-            if (!e.dataTransfer.files.length) return;
-            input.files = e.dataTransfer.files;
-            input.dispatchEvent(new Event("change", { bubbles: true }));
+        document.querySelectorAll("#workspace input[type=file]:not([hidden])").forEach(input => {
+            if (input.closest("#drop, .fz-drop")) return;
+            const many = input.multiple, zone = document.createElement("label"), title = document.createElement("strong"), hint = document.createElement("span");
+            zone.className = "fz-drop";
+            title.textContent = many ? "Choose files" : "Choose file";
+            hint.textContent = "or drag and drop here";
+            input.before(zone);
+            zone.append(title, hint, input);
+            input.addEventListener("change", () => hint.textContent = [...input.files].map(f => f.name).join(", ") || "or drag and drop here");
+            zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("over"); });
+            zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+            zone.addEventListener("drop", e => {
+                e.preventDefault();
+                zone.classList.remove("over");
+                if (!e.dataTransfer.files.length) return;
+                input.files = e.dataTransfer.files;
+                input.dispatchEvent(new Event("change", { bubbles: true }));
+            });
         });
     }
 
@@ -187,4 +253,34 @@
     new MutationObserver(addButtons).observe(document.body, { childList: true, subtree: true });
     addButtons();
     document.querySelector(".siblings a.active")?.scrollIntoView({ block: "nearest" });
+})();
+
+/* the floating background shapes use the same icons */
+document.querySelectorAll("#fzbg b").forEach((item, i) => {
+    const keys = ["a-to-pdf", "a-to-docx", "a-to-xlsx", "a-to-jpg", "a-to-mp3", "a-to-png", "a-to-csv", "a-to-json", "zip-files", "a-to-mp4", "a-to-html", "a-to-pptx", "a-to-txt", "a-to-svg"];
+    item.textContent = "";
+    item.style.cssText += `;width:46px;height:46px;background:url("${fzIcon(keys[i % keys.length])}") center/contain no-repeat`;
+});
+
+/* search box on tool pages */
+(function () {
+    const header = document.querySelector("header");
+    if (!header || !document.getElementById("workspace") || typeof fzSearch !== "function") return;
+    const wrap = document.createElement("div");
+    wrap.className = "fz-search";
+    wrap.innerHTML = '<input id="fzQ" type="search" placeholder="Search tools..." aria-label="Search tools" autocomplete="off"><div hidden></div>';
+    header.insertBefore(wrap, header.querySelector("#megaBtn, #related, #fzTheme"));
+    const input = wrap.firstChild, list = wrap.lastChild;
+    let found = [];
+    input.addEventListener("input", () => {
+        found = fzSearch(input.value).slice(0, 8);
+        list.replaceChildren(...found.map(t => Object.assign(document.createElement("a"), { href: "tool.html?id=" + t.id, textContent: t.name })));
+        if (!found.length) list.textContent = "No tools found";
+        list.hidden = !input.value.trim();
+    });
+    input.addEventListener("keydown", e => {
+        if (e.key === "Enter" && found[0]) fzGo("tool.html?id=" + found[0].id);
+        if (e.key === "Escape") list.hidden = true;
+    });
+    addEventListener("click", e => { if (!wrap.contains(e.target)) list.hidden = true; });
 })();

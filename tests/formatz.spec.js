@@ -94,7 +94,7 @@ test("Related tools dropdown opens another tool", async ({ page }) => {
 test("PDF and CSV pages show a file chooser", async ({ page }) => {
     for (const id of ["pdf-to-word", "compress-pdf", "csv-viewer"]) {
         await open(page, id);
-        const box = await page.locator("#file").boundingBox();
+        const box = await page.locator(".fz-drop").boundingBox();
         expect(box.width).toBeGreaterThan(50);
     }
 });
@@ -268,7 +268,26 @@ for (const compress of [false, true]) {
             { name: "తెలుగు.txt", mimeType: "text/plain", buffer: Buffer.from("x") }]);
         if (compress) await page.check("#compress");
         const [download] = await Promise.all([page.waitForEvent("download"), page.click("#go")]);
-        const out = require("child_process").execSync(`unzip -t "${await download.path()}" 2>&1 || python -m zipfile -t "${await download.path()}"`).toString();
-        expect(out).toMatch(/No errors|Done testing/);
+        const JSZip = require("../js/vendor/jszip.min.js");
+        const zip = await JSZip.loadAsync(fs.readFileSync(await download.path()), { checkCRC32: true });
+        expect(Object.keys(zip.files).sort()).toEqual(["a.txt", "తెలుగు.txt"].sort());
     });
 }
+
+test("Office Converter says when the server is off", async ({ page }) => {
+    await page.route("http://127.0.0.1:8787/**", route => route.abort());
+    await open(page, "office-converter");
+    await expect(page.locator("#server")).toContainText("not running");
+});
+
+test("Every category has tools and home cards show icons", async ({ page }) => {
+    await page.goto("/tools.html");
+    for (const key of await page.locator("aside a[data-k]").evaluateAll(list => list.map(a => a.dataset.k))) {
+        await page.goto("/tools.html#" + key);
+        expect(await page.locator("#grid .tool").count(), key).toBeGreaterThan(0);
+    }
+    await page.goto("/index.html");
+    const card = page.locator('.category-card[data-category="documents"]');
+    await expect(card).toHaveAttribute("data-ico", "documents");
+    expect(await card.evaluate(c => getComputedStyle(c, "::before").width)).toBe("46px");
+});

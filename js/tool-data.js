@@ -111,12 +111,15 @@ function fzSearch(query) {
 
 // show everything in A to Z order
 FZ_TOOLS.sort((a, b) => a.name.localeCompare(b.name));
-FZ_CATEGORIES.sort((a, b) => a.name.localeCompare(b.name));
+FZ_CATEGORIES.sort((a, b) => (a.id === "more") - (b.id === "more") || a.name.localeCompare(b.name));
 
 /* one Format Converter in the lists; the single format pages stay reachable by search */
 FZ_TOOLS.forEach(t => {
-    if (t.script.endsWith("/convert.js") && t.id.includes("-to-") || ["jpg-to-png", "word-to-pdf", "audio-converter", "video-to-mp3"].includes(t.id)) t.hidden = true;
+    if (t.script.endsWith("/convert.js") && t.id.includes("-to-") || ["jpg-to-png", "word-to-pdf"].includes(t.id)) t.hidden = true;
 });
 FZ_TOOLS.unshift(
     { id: "format-converter", name: "Format Converter", category: "documents", icon: "file", status: "available", script: "js/tools/format-converter.js", description: "Convert any supported document, image, sheet, audio or video format" },
     { id: "zip-files", name: "ZIP Creator", category: "documents", icon: "file", status: "available", script: "js/tools/zip.js", description: "Put files and folders into a zip archive" });
+
+FZ_TOOLS.push({ id: "office-converter", name: "Office Converter", category: "documents", icon: "file", status: "available", script: "js/tools/office.js", description: "Convert DOC, XLS, PPT and other Office files (needs the local server)" });
+FZ_TOOLS.sort((a, b) => a.name.localeCompare(b.name));
