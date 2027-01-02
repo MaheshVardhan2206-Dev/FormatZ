@@ -38,6 +38,34 @@ function reply(res, status, text) {
     res.end(text);
 }
 
+// AI: the key stays on this computer, in the ANTHROPIC_API_KEY environment variable
+const TASKS = { summarize: () => "Summarize this text clearly and briefly.", rewrite: () => "Improve the grammar and clarity of this text. Reply with the new text only.",
+    translate: lang => `Translate this text into ${lang}. Reply with the translation only.`, ask: () => "Help with this request." };
+
+async function askAI(req, res) {
+    const key = process.env.ANTHROPIC_API_KEY;
+    if (!key) return reply(res, 503, "AI is not set up. Set ANTHROPIC_API_KEY, then restart the server");
+    let raw = "";
+    for await (const chunk of req) { raw += chunk; if (raw.length > 100000) return reply(res, 413, "The text is too long"); }
+    let data;
+    try { data = JSON.parse(raw); } catch { return reply(res, 400, "Bad request"); }
+    const { task, text, lang } = data || {};
+    if (!Object.hasOwn(TASKS, task) || typeof text !== "string" || !text.trim() || text.length > 20000) return reply(res, 400, "Send up to 20,000 characters");
+    try {
+        const answer = await fetch(process.env.AI_URL || "https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+            body: JSON.stringify({ model: process.env.AI_MODEL || "claude-haiku-5-5", max_tokens: 2000,
+                system: TASKS[task](String(lang || "English").replace(/[^\p{L}\p{M} ]/gu, "").slice(0, 30)),
+                messages: [{ role: "user", content: text }] }),
+            signal: AbortSignal.timeout(90000)
+        });
+        const body = await answer.json();
+        if (!answer.ok) return reply(res, 502, body.error?.message || "The AI service refused the request");
+        reply(res, 200, body.content.filter(c => c.type === "text").map(c => c.text).join(""));
+    } catch { reply(res, 502, "Could not reach the AI service"); }
+}
+
 const server = http.createServer((req, res) => {
     // only pages opened on this computer may use the server
     const origin = req.headers.origin || "";
@@ -52,6 +80,7 @@ const server = http.createServer((req, res) => {
 
     const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
     if (url.pathname === "/health") return reply(res, soffice ? 200 : 503, soffice ? "ok" : "LibreOffice was not found");
+    if (req.method === "POST" && url.pathname === "/ai") return localPage ? askAI(req, res) : reply(res, 403, "Not allowed");
     if (req.method !== "POST" || url.pathname !== "/convert") return reply(res, 404, "Not found");
     if (!soffice) return reply(res, 503, "LibreOffice was not found");
 

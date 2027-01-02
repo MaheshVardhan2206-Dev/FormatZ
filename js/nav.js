@@ -84,7 +84,7 @@
         menu.hidden = true;
         menu.innerHTML = FZ_CATEGORIES.map(c => {
             const list = FZ_TOOLS.filter(t => !t.hidden && fzGroup(t) === c.id).sort((a, b) => a.script.endsWith("convert.js") - b.script.endsWith("convert.js"));
-            return list.length ? `<div><strong>${c.name}</strong>${list.slice(0, 12).map(t => `<a href="tool.html?id=${t.id}">${t.name}</a>`).join("")}${list.length > 12 ? `<a href="tools.html#${c.id}"><b>All ${list.length} →</b></a>` : ""}</div>` : "";
+            return list.length ? `<div><strong>${c.name}</strong><p>${list.map(t => `<a href="tool.html?id=${t.id}">${t.name}</a>`).join("")}</p></div>` : "";
         }).join("");
         header.insertBefore(button, header.querySelector("#related, .nav-actions"));
         document.body.appendChild(menu);
@@ -113,5 +113,10 @@ addEventListener("DOMContentLoaded", () => {
 addEventListener("DOMContentLoaded", () => {
     const script = document.createElement("script");
     script.src = "js/ui.js";
+    document.body.appendChild(script);
+});
+addEventListener("DOMContentLoaded", () => {
+    const script = document.createElement("script");
+    script.src = "js/history.js";
     document.body.appendChild(script);
 });

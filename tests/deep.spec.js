@@ -144,3 +144,59 @@ test("search box on a tool page opens another tool", async ({ page }) => {
     await page.press("#fzQ", "Enter");
     await expect(page).toHaveURL(/id=merge-pdf/);
 });
+
+const makePdf = async page => {
+    await page.addScriptTag({ url: "/js/vendor/pdf-lib.min.js" });
+    return Buffer.from(await page.evaluate(async () => {
+        const doc = await PDFLib.PDFDocument.create(), p = doc.addPage();
+        doc.getForm().createTextField("name").addToPage(p);
+        return Array.from(await doc.save());
+    }));
+};
+
+test("Edit PDF adds text and PDF Forms fills a field", async ({ page }) => {
+    for (const [id, out] of [["edit-pdf", "a-edited.pdf"], ["pdf-forms", "a-filled.pdf"]]) {
+        await open(page, id);
+        await page.setInputFiles("#file", { name: "a.pdf", mimeType: "application/pdf", buffer: await makePdf(page) });
+        if (id === "edit-pdf") {
+            await expect(page.locator("#num")).toHaveText("1 / 1");
+            await page.fill("#words", "Hello");
+            await page.click("#page", { position: { x: 50, y: 50 } });
+        } else await page.fill("#fields input", "Asha");
+        expect((await download(page, "#go")).name).toBe(out);
+    }
+});
+
+test("OCR reads text from a picture", async ({ page }) => {
+    test.setTimeout(90000);
+    await open(page, "ocr");
+    const url = await page.evaluate(() => {
+        const c = Object.assign(document.createElement("canvas"), { width: 500, height: 120 }), g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, 500, 120); g.fillStyle = "#000"; g.font = "56px Arial"; g.fillText("HELLO WORLD", 40, 80);
+        return c.toDataURL();
+    });
+    await page.setInputFiles("#file", { name: "t.png", mimeType: "image/png", buffer: Buffer.from(url.split(",")[1], "base64") });
+    await page.click("#go");
+    await expect(page.locator("#out")).toHaveValue(/HELLO WORLD/, { timeout: 60000 });
+});
+
+for (const [id, source, to] of [["audio-converter", "s.wav", "ogg"], ["audio-converter", "s.wav", "m4a"], ["video-to-mp3", "s.webm", "mp4"],
+    ["video-to-mp3", "s.webm", "webm"], ["video-to-mp3", "s.webm", "gif"], ["jpg-to-png", "s.png", "tiff"]]) {
+    test(`${id} makes ${to}`, async ({ page }) => {
+        test.setTimeout(120000);
+        await open(page, id);
+        await page.setInputFiles("#file", fixture(source));
+        await page.selectOption("#to", to);
+        const [file] = await Promise.all([page.waitForEvent("download", { timeout: 90000 }), page.click("#go")]);
+        expect(file.suggestedFilename()).toBe("s." + to);
+        expect(fs.statSync(await file.path()).size).toBeGreaterThan(50);
+    });
+}
+
+test("AI Assistant explains when the server is off", async ({ page }) => {
+    await page.route("http://127.0.0.1:8787/**", route => route.abort());
+    await open(page, "ai-assistant");
+    await page.fill("#in", "hello");
+    await page.click("#go");
+    await expect(page.locator("#message")).toContainText("not running");
+});

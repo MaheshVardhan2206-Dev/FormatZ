@@ -139,3 +139,31 @@ aside a[data-k=all]{position:relative}
 .fz-search~#megaBtn{margin-left:0}
 @media(max-width:1500px){.fz-bar .fz-links a[href*="about"],.fz-bar .fz-links a[href*="documents"]{display:none}}
 @media(max-width:700px){.fz-search{display:none}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.tools .pick{width:auto;margin:0}.tools input[type=number]{width:80px!important}
+.sheet{max-height:55vh;overflow:auto;border:1px solid #ffffff22;border-radius:10px;background:#0006}.sheet canvas{display:block;max-width:100%;margin:auto;cursor:crosshair!important}
+.card textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0e0f12;color:#fff}
+#fields label{display:block;margin:8px 0}#fields input:not([type=checkbox]),#fields select{display:block;width:100%}
+
+/* short menu: five tools per group, each group scrolls on its own */
+#mega{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px;max-height:calc(100vh - 80px);padding:16px;overscroll-behavior:contain}
+#mega p{margin:0;max-height:170px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#mega a{display:flex;align-items:center;height:34px;padding:0 6px;white-space:nowrap;overflow:hidden;font-size:13px}
+#mega a[data-ico]::before{width:22px!important;height:22px!important;flex:0 0 22px;margin-right:8px}
+#mega a:hover{transform:none}
+
+/* menu: headings look different from tools */
+#mega strong{margin:0 0 6px;padding:7px 10px;border-radius:8px;border-left:4px solid #60a5fa;background:#ffffff14;color:#7cc0ff;font-size:11px;letter-spacing:1.2px}
+#mega p{max-height:180px;padding-left:8px;scrollbar-color:#555 transparent}
+#mega a{height:36px;box-sizing:border-box;font-weight:400;color:#d4d4d8}
+#mega a:hover{color:#fff}
+#mega p::-webkit-scrollbar{width:6px}#mega p::-webkit-scrollbar-button{display:none}#mega p::-webkit-scrollbar-track{background:transparent}#mega p::-webkit-scrollbar-thumb{background:#555;border-radius:6px}
+html.fz-light #mega strong{color:#7cc0ff}
+/* My work */
+#fzWork{width:min(520px,94vw);max-height:85vh;margin:auto;padding:22px;border:1px solid #ffffff33;border-radius:18px;background:#17181b;color:#eee}
+#fzWork::backdrop{background:#000b}
+#fzWork .note{margin:10px 0;padding:10px 12px;border:1px solid #facc15;border-radius:10px;color:#facc15;font-size:13px}
+#fzWork .row-work{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff18}
+#fzWork .row-work span{flex:1;min-width:0;overflow-wrap:anywhere}#fzWork small{display:block;color:#999}
+#fzWork button{margin:12px 8px 0 0;padding:8px 14px;border:1px solid #555;border-radius:8px;background:#222327;color:#fff;font-weight:bold}
+#fzWork .row-work button{margin:0;white-space:nowrap}
+#mega a{white-space:normal!important;line-height:1.15}

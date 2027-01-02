@@ -16,7 +16,7 @@ const fzIcon = (() => {
     // tools and categories: [label, colour, symbol]
     const named = { "pdf-to-word": ["DOC", "blue", "swap"], "word-to-pdf": ["PDF", "red", "swap"], "merge-pdf": ["PDF", "red", "plus"], "split-pdf": ["PDF", "red", "cut"],
         "compress-pdf": ["PDF", "red", "zip"], "crop-pdf": ["CROP", "red", "cut"], "rotate-pdf": ["TURN", "red", "swap"], "watermark-pdf": ["MARK", "red", "lines"],
-        "page-numbers-pdf": ["123", "red", "lines"], "office-converter": ["DOC", "blue", "swap"], "format-converter": ["ANY", "violet", "swap"], "zip-files": ["ZIP", "orange", "zip"],
+        "page-numbers-pdf": ["123", "red", "lines"], "office-converter": ["DOC", "blue", "swap"], "edit-pdf": ["EDIT", "red", "lines"], "pdf-forms": ["FORM", "red", "grid"], ocr: ["OCR", "teal", "lines"], "ai-assistant": ["AI", "pink", "spark"], "format-converter": ["ANY", "violet", "swap"], "zip-files": ["ZIP", "orange", "zip"],
         "image-resize": ["SIZE", "blue", "photo"], "image-compressor": ["MIN", "teal", "photo"], "video-to-mp3": ["MP3", "violet", "play"], "audio-converter": ["WAV", "pink", "note"],
         "json-formatter": ["JSON", "violet", "code"], "xml-formatter": ["XML", "violet", "code"], base64: ["B64", "slate", "code"], "uuid-generator": ["UUID", "slate", "code"],
         "url-encoder": ["URL", "blue", "code"], "hash-generator": ["HASH", "slate", "lock"], "password-generator": ["KEY", "green", "lock"], "csv-viewer": ["CSV", "teal", "grid"],
@@ -81,36 +81,6 @@ const fzIcon = (() => {
         document.documentElement.appendChild(dot);
         setTimeout(() => dot.remove(), 600);
     }
-    let sound;
-    addEventListener("pointerdown", () => { sound ||= window.AudioContext && new AudioContext(); sound?.resume(); }, true);
-    function pop(delay, pitch) {
-        if (!sound) return;
-        const osc = sound.createOscillator(), gain = sound.createGain(), at = sound.currentTime + delay;
-        osc.frequency.setValueAtTime(pitch, at);
-        osc.frequency.exponentialRampToValueAtTime(90, at + 0.12);
-        gain.gain.setValueAtTime(0.25, at);
-        gain.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
-        osc.connect(gain).connect(sound.destination);
-        osc.start(at);
-        osc.stop(at + 0.15);
-    }
-    function burst() {
-        pop(0, 700); pop(0.09, 950); pop(0.18, 1250);
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const colours = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#14b8a6"];
-        for (let i = 0; i < 110; i++) {
-            const paper = document.createElement("span"), side = i % 2;
-            paper.className = "fz-paper";
-            paper.style.cssText = `left:${side ? 92 : 8}vw;background:${colours[i % colours.length]};width:${6 + Math.random() * 8}px;height:${10 + Math.random() * 8}px`;
-            document.documentElement.appendChild(paper);
-            const x = (side ? -1 : 1) * Math.random() * 60, up = -(40 + Math.random() * 55), spin = Math.random() * 900;
-            paper.animate([{ transform: "translate(0,0) rotate(0)" },
-                { transform: `translate(${x * 0.7}vw,${up}vh) rotate(${spin}deg) rotateX(180deg)`, offset: 0.4 },
-                { transform: `translate(${x}vw,12vh) rotate(${spin * 2}deg) rotateX(720deg)`, opacity: 0.2 }],
-                { duration: 4200 + Math.random() * 1600, easing: "cubic-bezier(.2,.6,.5,1)", fill: "forwards" }).onfinish = () => paper.remove();
-        }
-    }
-
     /* every plain file chooser becomes the same drag and drop box */
     function dropZones() {
         document.querySelectorAll("#workspace input[type=file]:not([hidden])").forEach(input => {
@@ -173,14 +143,9 @@ const fzIcon = (() => {
     addEventListener("drop", e => { if (document.querySelector("#workspace #drop") && e.dataTransfer?.files.length) preview(e.dataTransfer.files); }, true);
 
     document.addEventListener("pointerdown", ripple);
-    let last = "";
     new MutationObserver(() => {
         decorate();
         dropZones();
-        const box = document.getElementById("workspace");
-        const state = box?.dataset.state || "";
-        if (state === "success" && last !== "success") burst();
-        last = state;
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-state"] });
     decorate();
     dropZones();
@@ -233,7 +198,7 @@ const fzIcon = (() => {
 
     const realClick = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function () {
-        if (!wanted || !this.download || !/^(blob|data):/.test(this.href)) return realClick.call(this);
+        if (!wanted || !this.download || !/^(blob|data):/.test(this.href)) { window.fzRecord?.(this); return realClick.call(this); }
         wanted = false;
         const name = this.download;
         fetch(this.href).then(r => r.blob()).then(b => show(b, name));

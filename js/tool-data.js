@@ -31,7 +31,7 @@ const FZ_TOOLS = [
     { id: "image-resize", name: "Image Resize", category: "images", icon: "image", status: "available", script: "js/tools/image.js", description: "Resize images to your desired dimensions" },
     { id: "image-compressor", name: "Image Compressor", category: "images", icon: "images", status: "available", script: "js/tools/image.js", description: "Reduce image file size" },
     { id: "jpg-to-png", name: "Image Converter", category: "images", icon: "image", status: "available", script: "js/tools/converter.js", description: "Convert JPG, PNG, WebP, BMP and PDF" },
-    { id: "video-to-mp3", name: "Video to Audio", category: "audio", icon: "clapperboard", status: "available", script: "js/tools/converter.js", description: "Extract MP3 or WAV audio from video" },
+    { id: "video-to-mp3", name: "Video Converter", category: "audio", icon: "clapperboard", status: "available", script: "js/tools/converter.js", description: "Extract MP3 or WAV audio from video" },
     { id: "audio-converter", name: "Audio Converter", category: "audio", icon: "music", status: "available", script: "js/tools/converter.js", description: "Convert audio to MP3 or WAV" },
     { id: "base64", name: "Text Encoder & Decoder", category: "developer", icon: "code", status: "available", script: "js/tools/base64.js", description: "Encode and decode text with Base64" },
     { id: "json-formatter", name: "JSON Formatter", category: "developer", icon: "braces", status: "available", script: "js/tools/json-formatter.js", description: "Format and validate JSON" },
@@ -43,14 +43,14 @@ const FZ_TOOLS = [
     { id: "csv-viewer", name: "CSV Viewer", category: "data", icon: "table", status: "available", script: "js/tools/more.js", description: "View and inspect CSV data" },
     { id: "scientific-calculator", name: "Scientific Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/scientific.js", description: "Perform scientific calculations" },
     { id: "qr-code-generator", name: "QR Code Generator", category: "everyday", icon: "qr-code", status: "available", script: "js/tools/qr-code.js", description: "Create QR codes" },
-    { id: "word-counter", name: "Word Counter", category: "everyday", icon: "type", status: "available", script: "js/tools/word-counter.js", description: "Count words and characters" },
+    { id: "word-counter", name: "Word Counter", category: "more", icon: "type", status: "available", script: "js/tools/word-counter.js", description: "Count words and characters" },
     { id: "url-encoder", name: "URL Encoder & Decoder", category: "internet", icon: "link", status: "available", script: "js/tools/url.js", description: "Encode text for use in URLs" },
     { id: "color-picker", name: "Color Picker", category: "color", icon: "pipette", status: "available", script: "js/tools/color-picker.js", description: "Pick colors and copy their codes" },
     { id: "invoice-maker", name: "Invoice Maker", category: "business", icon: "receipt", status: "available", script: "js/tools/more.js", description: "Create simple invoices" },
     { id: "grade-calculator", name: "Grade Calculator", category: "education", icon: "graduation-cap", status: "available", script: "js/tools/more.js", description: "Calculate grades from scores" },
     { id: "distance-calculator", name: "Distance Calculator", category: "maps", icon: "map-pin", status: "available", script: "js/tools/more.js", description: "Measure distance between places" },
     { id: "case-converter", name: "Case Converter", category: "more", icon: "case-sensitive", status: "available", script: "js/tools/case-converter.js", description: "Change text to upper, lower or title case" },
-    { id: "unit-converter", name: "Unit Converter", category: "more", icon: "ruler", status: "available", script: "js/tools/unit.js", description: "Convert between units" },
+    { id: "unit-converter", name: "Unit Converter", category: "everyday", icon: "ruler", status: "available", script: "js/tools/unit.js", description: "Convert between units" },
     { id: "sip-calculator", name: "SIP Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "Monthly investment returns" },
     { id: "swp-calculator", name: "SWP Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "Systematic withdrawal plan" },
     { id: "lumpsum-calculator", name: "Lumpsum Calculator", category: "calculators", icon: "calculator", status: "available", script: "js/tools/finance.js", description: "One-time investment returns" },
@@ -115,7 +115,7 @@ FZ_CATEGORIES.sort((a, b) => (a.id === "more") - (b.id === "more") || a.name.loc
 
 /* one Format Converter in the lists; the single format pages stay reachable by search */
 FZ_TOOLS.forEach(t => {
-    if (t.script.endsWith("/convert.js") && t.id.includes("-to-") || ["jpg-to-png", "word-to-pdf"].includes(t.id)) t.hidden = true;
+    if (t.script.endsWith("/convert.js") && t.id.includes("-to-") || ["word-to-pdf"].includes(t.id)) t.hidden = true;
 });
 FZ_TOOLS.unshift(
     { id: "format-converter", name: "Format Converter", category: "documents", icon: "file", status: "available", script: "js/tools/format-converter.js", description: "Convert any supported document, image, sheet, audio or video format" },
@@ -123,3 +123,11 @@ FZ_TOOLS.unshift(
 
 FZ_TOOLS.push({ id: "office-converter", name: "Office Converter", category: "documents", icon: "file", status: "available", script: "js/tools/office.js", description: "Convert DOC, XLS, PPT and other Office files (needs the local server)" });
 FZ_TOOLS.sort((a, b) => a.name.localeCompare(b.name));
+
+[["edit-pdf", "Edit PDF", "documents", "Add text or cover parts of a PDF"], ["pdf-forms", "PDF Forms", "documents", "Fill in PDF forms"],
+ ["ocr", "Scanned Text Reader (OCR)", "documents", "Get text from photos and scanned PDFs"], ["ai-assistant", "AI Assistant", "ai", "Summarize, rewrite and translate with AI (needs the local server)"]]
+    .forEach(([id, name, category, description]) => FZ_TOOLS.push({ id, name, category, icon: "file", status: "available", script: "js/tools/extra.js", description }));
+FZ_TOOLS.sort((a, b) => a.name.localeCompare(b.name));
+
+// on hold: paid features stay out of the menus until you decide to use them
+FZ_TOOLS.find(t => t.id === "ai-assistant").hidden = true;

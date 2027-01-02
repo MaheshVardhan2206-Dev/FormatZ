@@ -142,10 +142,11 @@
     }
 
     const menu = make("div", { id: "fzMenu", hidden: true },
-        '<button data-fz="profile">👤 Profile and settings</button><button data-fz="guide">❔ How to use</button><button data-fz="keys">⌨ Keyboard shortcuts</button><a href="terms.html">📄 Terms and privacy</a><button class="out" data-fz="logout">⏻ Log out</button>');
+        '<button data-fz="profile">👤 Profile and settings</button><button data-fz="work">🕘 My work (24 hours)</button><button data-fz="guide">❔ How to use</button><button data-fz="keys">⌨ Keyboard shortcuts</button><a href="terms.html">📄 Terms and privacy</a><button class="out" data-fz="logout">⏻ Log out</button>');
     document.body.appendChild(menu);
 
     function paint() {
+        window.fzUser = user?.uid || null;      // used by "My work"
         if (!user) { account.textContent = "Sign in"; menu.hidden = true; return; }
         const name = user.displayName || user.email || user.phoneNumber || "Account";
         const photo = store.get("fzPhoto:" + user.uid) || user.photoURL;
@@ -166,7 +167,7 @@
 
     const provider = name => new firebase.auth[name]();
     const actions = {
-        close: () => dialog.close(), signin: signIn, phone, guide, keys, profile,
+        work: () => window.fzShowWork?.(), close: () => dialog.close(), signin: signIn, phone, guide, keys, profile,
         google: () => run(async () => { await auth.signInWithPopup(provider("GoogleAuthProvider")); dialog.close(); }),
         github: () => run(async () => { await auth.signInWithPopup(provider("GithubAuthProvider")); dialog.close(); }),
         microsoft: () => run(async () => { await auth.signInWithPopup(new firebase.auth.OAuthProvider("microsoft.com")); dialog.close(); }),

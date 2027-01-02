@@ -137,6 +137,7 @@ for (const [id, file] of [["split-pdf", "a-split.zip"], ["rotate-pdf", "a-rotate
 }
 
 test("Top bar, sign-in dialog, theme and shortcuts work", async ({ page }) => {
+    await page.addInitScript(() => { window.FZ_FIREBASE = { apiKey: "" }; });
     await page.goto("/tool.html?id=word-counter");
     await page.click("#fzAccount");
     await page.click('[data-fz="google"]');
@@ -290,4 +291,39 @@ test("Every category has tools and home cards show icons", async ({ page }) => {
     const card = page.locator('.category-card[data-category="documents"]');
     await expect(card).toHaveAttribute("data-ico", "documents");
     expect(await card.evaluate(c => getComputedStyle(c, "::before").width)).toBe("46px");
+});
+
+test("Menu is short and each group scrolls by itself", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await page.goto("/tools.html");
+    await page.click("#megaBtn");
+    const menu = page.locator("#mega");
+    expect(await menu.evaluate(m => m.scrollHeight - m.clientHeight)).toBeLessThan(3);
+    const calculators = menu.locator("div", { hasText: "Calculators" }).locator("p");
+    expect(await calculators.evaluate(p => p.clientHeight)).toBeLessThanOrEqual(180);
+    expect(await calculators.evaluate(p => p.scrollHeight > p.clientHeight)).toBe(true);
+    await expect(menu.locator("a", { hasText: "AI Assistant" })).toHaveCount(0);
+});
+
+test("My work keeps signed-in downloads for 24 hours", async ({ page }) => {
+    await page.addInitScript(() => {
+        const user = { uid: "u1", displayName: "Asha", email: "a@example.com", emailVerified: true, providerData: [] };
+        window.FZ_FIREBASE = { apiKey: "test" };
+        window.firebase = { initializeApp() {}, auth: () => ({ onAuthStateChanged: f => f(user) }) };
+    });
+    await open(page, "case-converter");
+    await expect(page.locator("#fzAccount")).toContainText("Asha");
+    await page.waitForFunction(() => window.fzRecord);
+    await page.fill("#input", "hello");
+    await page.click('[data-mode="UPPERCASE"]');
+    await Promise.all([page.waitForEvent("download"), page.click('[data-do="download"]')]);
+    await page.waitForTimeout(500);
+    await page.click("#fzAccount");
+    await page.click('#fzMenu [data-fz="work"]');
+    await expect(page.locator("#fzWork .row-work")).toContainText("result.txt");
+    await expect(page.locator("#fzWork .note")).toContainText("24 hours");
+    const [again] = await Promise.all([page.waitForEvent("download"), page.click("#fzWork .row-work button")]);
+    expect(again.suggestedFilename()).toBe("result.txt");
+    await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 25 * 3600 * 1000; return window.fzShowWork(); });
+    await expect(page.locator("#fzWork")).toContainText("Nothing yet");
 });
